@@ -137,13 +137,11 @@ public abstract class Persona
             }
             else
             {
-                System.out.println("ERROR: APELLIDO PATERNO INVALIDO");
                 return false;
             }
         }
         else
         {
-            System.out.println("ERROR: APELLIDO PATERNO NO VALIDO");
             return false;
         }
     }
@@ -165,13 +163,11 @@ public abstract class Persona
             }
             else
             {
-                System.out.println("ERROR: APELLIDO MATERNO INVALIDO");
                 return false;
             }
         }
         else
         {
-            System.out.println("ERROR: APELLIDO MATERNO NO VALIDO");
             return false;
         }
     }
