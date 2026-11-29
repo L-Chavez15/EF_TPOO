@@ -173,8 +173,8 @@
             </Property>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
               <StringArray count="2">
-                <StringItem index="0" value="Empleado"/>
-                <StringItem index="1" value="Cliente"/>
+                <StringItem index="0" value="Administrador"/>
+                <StringItem index="1" value="Empleado"/>
               </StringArray>
             </Property>
           </Properties>

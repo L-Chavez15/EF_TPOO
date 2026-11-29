@@ -18,18 +18,19 @@ public class Venta
     private double total;
     private Cliente cliente;
     private Empleado empleado;
-    private FormaPago formaPago;
     private ArrayList<DetalleVenta> lista_detalleVenta;
-    
-    public Venta(Integer idVenta, LocalDate fecha, double total, Cliente cliente, Empleado empleado, FormaPago formaPago, ArrayList lista_detalleVenta) {
+
+    public Venta(Integer idVenta, LocalDate fecha, double total, Cliente cliente, Empleado empleado,  ArrayList lista_detalleVenta) {
         this.idVenta = idVenta;
         this.fecha = fecha;
-        this.total = 0;
+        this.total=0;
         this.cliente = cliente;
         this.empleado = empleado;
-        this.formaPago = formaPago;
         this.lista_detalleVenta = lista_detalleVenta;
     }
+
+    
+    
 
     public Integer getIdVenta() {
         return idVenta;
@@ -110,22 +111,6 @@ public class Venta
         }
     }
 
-    public FormaPago getFormaPago() {
-        return formaPago;
-    }
-
-    public boolean setFormaPago(FormaPago formaPago) {
-         if (formaPago != null)
-        {
-            this.formaPago = formaPago;
-            return true;
-        }
-        else
-        {
-            System.out.println("SELECCIONE FORMA DE PAGO");
-            return false;
-        }
-    }
 
     public ArrayList getLista_detalleVenta() {
         return lista_detalleVenta;
@@ -164,11 +149,6 @@ public class Venta
         System.out.println("--- Detalles ---");
         for (DetalleVenta dv : lista_detalleVenta) {
             dv.mostrar();
-        }
-        calcularTotal();
-        System.out.println("Total de venta: S/ " + total);
-        if (formaPago != null) {
-            formaPago.mostrar();
         }
     }
     

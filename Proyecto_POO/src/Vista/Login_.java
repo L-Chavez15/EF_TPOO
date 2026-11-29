@@ -93,7 +93,7 @@ public class Login_ extends javax.swing.JFrame {
 
         cboTipoUsuario.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         cboTipoUsuario.setForeground(new java.awt.Color(37, 33, 59));
-        cboTipoUsuario.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Empleado", "Cliente" }));
+        cboTipoUsuario.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Administrador", "Empleado" }));
         pnlLogin.add(cboTipoUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(35, 80, 410, 32));
 
         lblUsuario.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N

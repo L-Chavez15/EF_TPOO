@@ -7,12 +7,20 @@ package Vista;
 import Controlador.ControladorCategoria;
 import Controlador.ControladorProducto;
 import Controlador.ControladorCliente;
+import Controlador.ControladorPersona;
 import Modelo.Cliente;
 import Modelo.Categoria;
+import Modelo.DetalleVenta;
+import Modelo.Empleado;
+import Modelo.Persona;
 import Modelo.Producto;
+import Modelo.Venta;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
 /**
@@ -28,6 +36,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private int contadorCategoria = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorProducto = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorCliente = 1;
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VistaPrincipal.class.getName());
 
     /**
@@ -98,6 +107,9 @@ public class VistaPrincipal extends javax.swing.JFrame {
             });
         }
     }
+    
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -150,6 +162,30 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnEditarCliente = new javax.swing.JButton();
         btnEliminarCliente = new javax.swing.JButton();
         btnLimpiarCliente = new javax.swing.JButton();
+        pnlVentas = new javax.swing.JPanel();
+        pnlEncabezadoVentas = new javax.swing.JPanel();
+        lblTituloVentas = new javax.swing.JLabel();
+        pnlDatosVenta = new javax.swing.JPanel();
+        lblClienteVenta = new javax.swing.JLabel();
+        cboClienteVenta = new javax.swing.JComboBox<>();
+        lblEmpleadoVenta = new javax.swing.JLabel();
+        cboEmpleadoVenta = new javax.swing.JComboBox<>();
+        lblFechaVenta = new javax.swing.JLabel();
+        txtFechaVenta = new javax.swing.JTextField();
+        pnlAgregarProductoVenta = new javax.swing.JPanel();
+        lblProductoVenta = new javax.swing.JLabel();
+        cboProductoVenta = new javax.swing.JComboBox<>();
+        lblCantidadVenta = new javax.swing.JLabel();
+        txtCantidadVenta = new javax.swing.JTextField();
+        btnAgregarProductoVenta = new javax.swing.JButton();
+        spDetalleVenta = new javax.swing.JScrollPane();
+        tblDetalleVenta = new javax.swing.JTable();
+        pnlResumenVenta = new javax.swing.JPanel();
+        lblTotalVenta = new javax.swing.JLabel();
+        lblMontoTotalVenta = new javax.swing.JLabel();
+        btnQuitarProductoVenta = new javax.swing.JButton();
+        btnLimpiarVenta = new javax.swing.JButton();
+        btnRegistrarVenta = new javax.swing.JButton();
         pnlCompras = new javax.swing.JPanel();
         pnlEncabezadoCompras = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -175,30 +211,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnQuitarProductoCompra = new javax.swing.JButton();
         btnLimpiarCompra = new javax.swing.JButton();
         btnRegistrarCompra = new javax.swing.JButton();
-        pnlVentas = new javax.swing.JPanel();
-        pnlEncabezadoVentas = new javax.swing.JPanel();
-        lblTituloVentas = new javax.swing.JLabel();
-        pnlDatosVenta = new javax.swing.JPanel();
-        lblClienteVenta = new javax.swing.JLabel();
-        cboClienteVenta = new javax.swing.JComboBox<>();
-        lblEmpleadoVenta = new javax.swing.JLabel();
-        cboEmpleadoVenta = new javax.swing.JComboBox<>();
-        lblFechaVenta = new javax.swing.JLabel();
-        txtFechaVenta = new javax.swing.JTextField();
-        pnlAgregarProductoVenta = new javax.swing.JPanel();
-        lblProductoVenta = new javax.swing.JLabel();
-        cboProductoVenta = new javax.swing.JComboBox<>();
-        lblCantidadVenta = new javax.swing.JLabel();
-        txtCantidadVenta = new javax.swing.JTextField();
-        btnAgregarProductoVenta = new javax.swing.JButton();
-        spDetalleVenta = new javax.swing.JScrollPane();
-        tblDetalleVenta = new javax.swing.JTable();
-        pnlResumenVenta = new javax.swing.JPanel();
-        lblTotalVenta = new javax.swing.JLabel();
-        lblMontoTotalVenta = new javax.swing.JLabel();
-        btnQuitarProductoVenta = new javax.swing.JButton();
-        btnLimpiarVenta = new javax.swing.JButton();
-        btnRegistrarVenta = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Tienda de Ropa - Panel Principal");
@@ -543,6 +555,161 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
         tabModulos.addTab("CLIENTES", jPanel3);
 
+        pnlVentas.setBackground(new java.awt.Color(243, 240, 248));
+        pnlVentas.setMinimumSize(new java.awt.Dimension(930, 480));
+        pnlVentas.setPreferredSize(new java.awt.Dimension(930, 480));
+        pnlVentas.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        pnlEncabezadoVentas.setBackground(new java.awt.Color(40, 33, 63));
+        pnlEncabezadoVentas.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblTituloVentas.setFont(new java.awt.Font("Arial", 1, 15)); // NOI18N
+        lblTituloVentas.setForeground(new java.awt.Color(255, 255, 255));
+        lblTituloVentas.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTituloVentas.setText("REGISTRO DE VENTAS");
+        pnlEncabezadoVentas.add(lblTituloVentas, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 900, 30));
+
+        pnlVentas.add(pnlEncabezadoVentas, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 920, 42));
+
+        pnlDatosVenta.setBackground(new java.awt.Color(255, 255, 255));
+        pnlDatosVenta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblClienteVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblClienteVenta.setForeground(new java.awt.Color(36, 32, 57));
+        lblClienteVenta.setText("Cliente:");
+        pnlDatosVenta.add(lblClienteVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 8, 65, 30));
+
+        cboClienteVenta.setForeground(new java.awt.Color(36, 32, 57));
+        cboClienteVenta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        pnlDatosVenta.add(cboClienteVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 8, 250, 30));
+
+        lblEmpleadoVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblEmpleadoVenta.setForeground(new java.awt.Color(36, 32, 57));
+        lblEmpleadoVenta.setText("Empleado:");
+        pnlDatosVenta.add(lblEmpleadoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 8, 70, 30));
+
+        cboEmpleadoVenta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        pnlDatosVenta.add(cboEmpleadoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 10, 220, 30));
+
+        lblFechaVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblFechaVenta.setForeground(new java.awt.Color(36, 32, 57));
+        lblFechaVenta.setText("Fecha:");
+        pnlDatosVenta.add(lblFechaVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(655, 8, 60, 30));
+
+        txtFechaVenta.setEditable(false);
+        txtFechaVenta.setBackground(new java.awt.Color(255, 255, 255));
+        txtFechaVenta.setForeground(new java.awt.Color(36, 32, 57));
+        pnlDatosVenta.add(txtFechaVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(715, 8, 175, 30));
+
+        pnlVentas.add(pnlDatosVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 920, 50));
+
+        pnlAgregarProductoVenta.setBackground(new java.awt.Color(243, 240, 248));
+        pnlAgregarProductoVenta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblProductoVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblProductoVenta.setForeground(new java.awt.Color(40, 33, 63));
+        lblProductoVenta.setText("Producto:");
+        pnlAgregarProductoVenta.add(lblProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 70, 20));
+
+        cboProductoVenta.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        cboProductoVenta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        pnlAgregarProductoVenta.add(cboProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 15, 350, 30));
+
+        lblCantidadVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblCantidadVenta.setText("Cantidad:");
+        pnlAgregarProductoVenta.add(lblCantidadVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 20, 70, 20));
+
+        txtCantidadVenta.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        pnlAgregarProductoVenta.add(txtCantidadVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 15, 100, 30));
+
+        btnAgregarProductoVenta.setBackground(new java.awt.Color(124, 58, 237));
+        btnAgregarProductoVenta.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        btnAgregarProductoVenta.setForeground(new java.awt.Color(255, 255, 255));
+        btnAgregarProductoVenta.setText("+ AGREGAR");
+        btnAgregarProductoVenta.addActionListener(this::btnAgregarProductoVentaActionPerformed);
+        pnlAgregarProductoVenta.add(btnAgregarProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 15, 245, 30));
+
+        pnlVentas.add(pnlAgregarProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 920, 50));
+
+        spDetalleVenta.setBackground(new java.awt.Color(216, 201, 244));
+        spDetalleVenta.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        spDetalleVenta.setForeground(new java.awt.Color(40, 33, 63));
+        spDetalleVenta.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+
+        tblDetalleVenta.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "ID", "Producto", "Talla", "Color", "Precio unitario", "Cantidad", "Subtotal"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class, java.lang.Integer.class, java.lang.Double.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblDetalleVenta.setGridColor(new java.awt.Color(225, 225, 225));
+        tblDetalleVenta.setSelectionBackground(new java.awt.Color(216, 201, 244));
+        spDetalleVenta.setViewportView(tblDetalleVenta);
+
+        pnlVentas.add(spDetalleVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 170, 920, 120));
+
+        pnlResumenVenta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblTotalVenta.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblTotalVenta.setForeground(new java.awt.Color(36, 32, 57));
+        lblTotalVenta.setText("TOTAL:");
+        lblTotalVenta.setOpaque(true);
+        pnlResumenVenta.add(lblTotalVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 12, 80, 30));
+
+        lblMontoTotalVenta.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        lblMontoTotalVenta.setForeground(new java.awt.Color(124, 58, 237));
+        lblMontoTotalVenta.setText("S/ 0.00");
+        lblMontoTotalVenta.setOpaque(true);
+        pnlResumenVenta.add(lblMontoTotalVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(95, 12, 150, 30));
+
+        btnQuitarProductoVenta.setBackground(new java.awt.Color(229, 72, 88));
+        btnQuitarProductoVenta.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnQuitarProductoVenta.setForeground(new java.awt.Color(255, 255, 255));
+        btnQuitarProductoVenta.setText("QUITAR PRODUCTO");
+        btnQuitarProductoVenta.setOpaque(true);
+        btnQuitarProductoVenta.addActionListener(this::btnQuitarProductoVentaActionPerformed);
+        pnlResumenVenta.add(btnQuitarProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 10, 180, 35));
+
+        btnLimpiarVenta.setBackground(new java.awt.Color(98, 91, 113));
+        btnLimpiarVenta.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnLimpiarVenta.setForeground(new java.awt.Color(255, 255, 255));
+        btnLimpiarVenta.setText("LIMPIAR");
+        btnLimpiarVenta.setOpaque(true);
+        btnLimpiarVenta.addActionListener(this::btnLimpiarVentaActionPerformed);
+        pnlResumenVenta.add(btnLimpiarVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(475, 10, 150, 35));
+
+        btnRegistrarVenta.setBackground(new java.awt.Color(124, 58, 237));
+        btnRegistrarVenta.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRegistrarVenta.setForeground(new java.awt.Color(255, 255, 255));
+        btnRegistrarVenta.setText("REGISTRAR VENTA");
+        btnRegistrarVenta.setOpaque(true);
+        btnRegistrarVenta.addActionListener(this::btnRegistrarVentaActionPerformed);
+        pnlResumenVenta.add(btnRegistrarVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 10, 250, 35));
+
+        pnlVentas.add(pnlResumenVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 920, 60));
+
+        tabModulos.addTab("VENTAS", pnlVentas);
+
         pnlCompras.setBackground(new java.awt.Color(243, 240, 248));
         pnlCompras.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -552,7 +719,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("REGISTRO DE COMPRAS");
+        jLabel1.setText("Historial de Ventas");
         pnlEncabezadoCompras.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 900, 40));
 
         pnlCompras.add(pnlEncabezadoCompras, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 920, 50));
@@ -564,7 +731,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         lblProveedor.setText("Proveedor:");
         pnlDatosCompra.add(lblProveedor, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 20, 80, 25));
 
-        cboProveedor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cboProveedor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Adidas", "Nike", "Puma" }));
         pnlDatosCompra.add(cboProveedor, new org.netbeans.lib.awtextra.AbsoluteConstraints(95, 15, 250, 30));
 
         lblEmpleadoCompra.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
@@ -677,158 +844,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
         pnlCompras.add(pnlResumenCompra, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 320, 920, 45));
 
-        tabModulos.addTab("COMPRAS", pnlCompras);
-
-        pnlVentas.setBackground(new java.awt.Color(243, 240, 248));
-        pnlVentas.setMinimumSize(new java.awt.Dimension(930, 480));
-        pnlVentas.setPreferredSize(new java.awt.Dimension(930, 480));
-        pnlVentas.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        pnlEncabezadoVentas.setBackground(new java.awt.Color(40, 33, 63));
-        pnlEncabezadoVentas.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        lblTituloVentas.setFont(new java.awt.Font("Arial", 1, 15)); // NOI18N
-        lblTituloVentas.setForeground(new java.awt.Color(255, 255, 255));
-        lblTituloVentas.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblTituloVentas.setText("REGISTRO DE VENTAS");
-        pnlEncabezadoVentas.add(lblTituloVentas, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 900, 30));
-
-        pnlVentas.add(pnlEncabezadoVentas, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 920, 42));
-
-        pnlDatosVenta.setBackground(new java.awt.Color(255, 255, 255));
-        pnlDatosVenta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        lblClienteVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        lblClienteVenta.setForeground(new java.awt.Color(36, 32, 57));
-        lblClienteVenta.setText("Cliente:");
-        pnlDatosVenta.add(lblClienteVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 8, 65, 30));
-
-        cboClienteVenta.setForeground(new java.awt.Color(36, 32, 57));
-        cboClienteVenta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        pnlDatosVenta.add(cboClienteVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 8, 250, 30));
-
-        lblEmpleadoVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        lblEmpleadoVenta.setForeground(new java.awt.Color(36, 32, 57));
-        lblEmpleadoVenta.setText("Empleado:");
-        pnlDatosVenta.add(lblEmpleadoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 8, 70, 30));
-
-        cboEmpleadoVenta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        pnlDatosVenta.add(cboEmpleadoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 10, 220, 30));
-
-        lblFechaVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        lblFechaVenta.setForeground(new java.awt.Color(36, 32, 57));
-        lblFechaVenta.setText("Fecha:");
-        pnlDatosVenta.add(lblFechaVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(655, 8, 60, 30));
-
-        txtFechaVenta.setEditable(false);
-        txtFechaVenta.setBackground(new java.awt.Color(255, 255, 255));
-        txtFechaVenta.setForeground(new java.awt.Color(36, 32, 57));
-        pnlDatosVenta.add(txtFechaVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(715, 8, 175, 30));
-
-        pnlVentas.add(pnlDatosVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 920, 50));
-
-        pnlAgregarProductoVenta.setBackground(new java.awt.Color(243, 240, 248));
-        pnlAgregarProductoVenta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        lblProductoVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        lblProductoVenta.setForeground(new java.awt.Color(40, 33, 63));
-        lblProductoVenta.setText("Producto:");
-        pnlAgregarProductoVenta.add(lblProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 70, 20));
-
-        cboProductoVenta.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        cboProductoVenta.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        pnlAgregarProductoVenta.add(cboProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 15, 350, 30));
-
-        lblCantidadVenta.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        lblCantidadVenta.setText("Cantidad:");
-        pnlAgregarProductoVenta.add(lblCantidadVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 20, 70, 20));
-
-        txtCantidadVenta.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        pnlAgregarProductoVenta.add(txtCantidadVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 15, 100, 30));
-
-        btnAgregarProductoVenta.setBackground(new java.awt.Color(124, 58, 237));
-        btnAgregarProductoVenta.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        btnAgregarProductoVenta.setForeground(new java.awt.Color(255, 255, 255));
-        btnAgregarProductoVenta.setText("+ AGREGAR");
-        pnlAgregarProductoVenta.add(btnAgregarProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 15, 245, 30));
-
-        pnlVentas.add(pnlAgregarProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 920, 50));
-
-        spDetalleVenta.setBackground(new java.awt.Color(216, 201, 244));
-        spDetalleVenta.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-        spDetalleVenta.setForeground(new java.awt.Color(40, 33, 63));
-        spDetalleVenta.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-
-        tblDetalleVenta.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
-            },
-            new String [] {
-                "ID", "Producto", "Talla", "Color", "Precio unitario", "Cantidad", "Subtotal"
-            }
-        ) {
-            Class[] types = new Class [] {
-                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class, java.lang.Integer.class, java.lang.Double.class
-            };
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false, false
-            };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
-
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
-        });
-        tblDetalleVenta.setGridColor(new java.awt.Color(225, 225, 225));
-        tblDetalleVenta.setSelectionBackground(new java.awt.Color(216, 201, 244));
-        spDetalleVenta.setViewportView(tblDetalleVenta);
-
-        pnlVentas.add(spDetalleVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 170, 920, 120));
-
-        pnlResumenVenta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        lblTotalVenta.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblTotalVenta.setForeground(new java.awt.Color(36, 32, 57));
-        lblTotalVenta.setText("TOTAL:");
-        lblTotalVenta.setOpaque(true);
-        pnlResumenVenta.add(lblTotalVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 12, 80, 30));
-
-        lblMontoTotalVenta.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
-        lblMontoTotalVenta.setForeground(new java.awt.Color(124, 58, 237));
-        lblMontoTotalVenta.setText("S/ 0.00");
-        lblMontoTotalVenta.setOpaque(true);
-        pnlResumenVenta.add(lblMontoTotalVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(95, 12, 150, 30));
-
-        btnQuitarProductoVenta.setBackground(new java.awt.Color(229, 72, 88));
-        btnQuitarProductoVenta.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnQuitarProductoVenta.setForeground(new java.awt.Color(255, 255, 255));
-        btnQuitarProductoVenta.setText("QUITAR PRODUCTO");
-        btnQuitarProductoVenta.setOpaque(true);
-        pnlResumenVenta.add(btnQuitarProductoVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 10, 180, 35));
-
-        btnLimpiarVenta.setBackground(new java.awt.Color(98, 91, 113));
-        btnLimpiarVenta.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnLimpiarVenta.setForeground(new java.awt.Color(255, 255, 255));
-        btnLimpiarVenta.setText("LIMPIAR");
-        btnLimpiarVenta.setOpaque(true);
-        pnlResumenVenta.add(btnLimpiarVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(475, 10, 150, 35));
-
-        btnRegistrarVenta.setBackground(new java.awt.Color(124, 58, 237));
-        btnRegistrarVenta.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnRegistrarVenta.setForeground(new java.awt.Color(255, 255, 255));
-        btnRegistrarVenta.setText("REGISTRAR VENTA");
-        btnRegistrarVenta.setOpaque(true);
-        pnlResumenVenta.add(btnRegistrarVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 10, 250, 35));
-
-        pnlVentas.add(pnlResumenVenta, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 300, 920, 60));
-
-        tabModulos.addTab("VENTAS", pnlVentas);
+        tabModulos.addTab("HISTORIAL", pnlCompras);
 
         pnlContenido.add(tabModulos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 12, 940, 410));
 
@@ -953,8 +969,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private void btnLimpiarCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarCategoriaActionPerformed
         // TODO add your handling code here:
         txtBuscarCategoria.setText("");//deja vacío el campo de búsqueda
-        javax.swing.table.DefaultTableModel modelo =(javax.swing.table.DefaultTableModel) tblCategorias.getModel();//obtiene el modelo de la tabla.
-        modelo.setRowCount(0);//elimina todas las filas que se estén mostrando.
+        actualizarTablaCategorias();
     }//GEN-LAST:event_btnLimpiarCategoriaActionPerformed
 
     private void btnNuevaCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevaCategoriaActionPerformed
@@ -1421,6 +1436,26 @@ public class VistaPrincipal extends javax.swing.JFrame {
         //actualizamos la tabla para mostrar todos los clientes
         actualizarTablaClientes();
     }//GEN-LAST:event_btnLimpiarClienteActionPerformed
+
+    private void btnAgregarProductoVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarProductoVentaActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_btnAgregarProductoVentaActionPerformed
+
+    private void btnQuitarProductoVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarProductoVentaActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_btnQuitarProductoVentaActionPerformed
+
+    private void btnLimpiarVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarVentaActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_btnLimpiarVentaActionPerformed
+
+    private void btnRegistrarVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarVentaActionPerformed
+        // TODO add your handling code here:
+
+    }//GEN-LAST:event_btnRegistrarVentaActionPerformed
 
     /**
      * @param args the command line arguments
