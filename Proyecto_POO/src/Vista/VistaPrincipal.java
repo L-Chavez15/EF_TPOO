@@ -62,6 +62,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         iniciarNuevaVenta();
         cargarCombosVenta();
         
+        tabModulos.addChangeListener(e -> 
+        {
+            if (tabModulos.getSelectedComponent() == pnlVentas) 
+            {
+            cargarCombosVenta();
+            }
+        });
+        
     }
     private void actualizarTablaCategorias()
     {
@@ -157,6 +165,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
             cboProductoVenta.addItem(p.getIdProducto() + " - " + p.getNombre() + " - " + p.getTalla() + " - " + p.getColor() + " - STOCK: " + p.getStock());
         }
     }
+    
     private void actualizarTablaDetalleVenta()
     {
         javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblDetalleVenta.getModel();
@@ -321,6 +330,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         tabModulos.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         tabModulos.setMinimumSize(new java.awt.Dimension(925, 370));
         tabModulos.setPreferredSize(new java.awt.Dimension(925, 370));
+        tabModulos.addChangeListener(this::tabModulosStateChanged);
 
         pnlProductos.setBackground(new java.awt.Color(243, 240, 248));
         pnlProductos.setPreferredSize(new java.awt.Dimension(925, 370));
@@ -1628,6 +1638,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         }
 
     }//GEN-LAST:event_btnRegistrarVentaActionPerformed
+
+    private void tabModulosStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tabModulosStateChanged
+        // TODO add your handling code here:
+        if (tabModulos.getSelectedComponent() == pnlVentas)
+        {
+            cargarCombosVenta();//recarga clientes, empleados y productos en los combos
+        }
+    }//GEN-LAST:event_tabModulosStateChanged
 
     /**
      * @param args the command line arguments
