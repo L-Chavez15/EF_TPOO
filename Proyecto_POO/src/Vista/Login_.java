@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package Vista;
+import Modelo.Empleado;
 
 /**
  *
@@ -11,13 +12,20 @@ package Vista;
 public class Login_ extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login_.class.getName());
-
+    private VistaPrincipal vistaPrincipal;//ventana principal con todos los datos registrados
     /**
      * Creates new form vistaPrincipal
      */
-    public Login_() {
+    public Login_()//se usa al abrir el programa
+    {
+        this(new VistaPrincipal());
+    }
+    public Login_(VistaPrincipal vistaPrincipal)//se usa al cerrar sesión
+    {
         initComponents();
         getContentPane().setBackground(new java.awt.Color(243, 240, 248));
+        this.vistaPrincipal = vistaPrincipal;
+        setLocationRelativeTo(null);//centra la ventana
     }
 
     /**
@@ -47,7 +55,6 @@ public class Login_ extends javax.swing.JFrame {
         setAlwaysOnTop(true);
         setBackground(new java.awt.Color(243, 240, 248));
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        setPreferredSize(new java.awt.Dimension(600, 515));
         setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -118,12 +125,53 @@ public class Login_ extends javax.swing.JFrame {
         btnIniciarSesion.setForeground(new java.awt.Color(255, 255, 255));
         btnIniciarSesion.setText("INICIAR SESIÓN");
         btnIniciarSesion.setFocusable(false);
+        btnIniciarSesion.addActionListener(this::btnIniciarSesionActionPerformed);
         pnlLogin.add(btnIniciarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(35, 270, 410, 40));
 
         getContentPane().add(pnlLogin, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 120, 480, 340));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnIniciarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarSesionActionPerformed
+        
+        String tipo = cboTipoUsuario.getSelectedItem().toString();
+        String usuario = txtUsuario.getText().trim();
+        String contrasena = new String(txtContrasena.getPassword());//la contraseña viene como char[]
+
+        if (usuario.isEmpty() || contrasena.isEmpty())
+        {
+            lblMensaje.setText("INGRESE USUARIO Y CONTRASEÑA");
+        }
+        else if (tipo.equals("Administrador"))
+        {
+            if (usuario.equals("admin") && contrasena.equals("admin123"))
+            {
+                vistaPrincipal.iniciarSesion(null);//null = administrador
+                vistaPrincipal.setVisible(true);
+                this.dispose();//cierra el login
+            }
+            else
+            {
+                lblMensaje.setText("USUARIO O CONTRASEÑA INCORRECTOS");
+            }
+        }
+        else//Empleado
+        {
+            Empleado empleado = vistaPrincipal.getControladorPersona().validarEmpleado(usuario, contrasena);
+
+            if (empleado != null)
+            {
+                vistaPrincipal.iniciarSesion(empleado);
+                vistaPrincipal.setVisible(true);
+                this.dispose();
+            }
+            else
+            {
+                lblMensaje.setText("USUARIO O CONTRASEÑA INCORRECTOS");
+            }
+        }
+    }//GEN-LAST:event_btnIniciarSesionActionPerformed
 
     /**
      * @param args the command line arguments
