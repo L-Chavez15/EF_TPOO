@@ -51,7 +51,7 @@ public class Producto
         return nombre;
     }
 
-    public boolean setNombre(String nombre) 
+    public Boolean setNombre(String nombre) 
     {
        if (nombre != null && nombre.length() > 0) 
        {

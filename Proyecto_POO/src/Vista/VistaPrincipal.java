@@ -98,7 +98,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnNuevoProducto = new javax.swing.JButton();
         btnEditarProducto = new javax.swing.JButton();
         btnEliminarProducto = new javax.swing.JButton();
-        btnLimpiarProducto = new javax.swing.JButton();
         btnCerrarSesion = new javax.swing.JButton();
         pnlCategorias = new javax.swing.JPanel();
         lblTituloCategorias = new javax.swing.JLabel();
@@ -295,7 +294,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnEditarProducto.setBackground(new java.awt.Color(121, 63, 230));
         btnEditarProducto.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         btnEditarProducto.setForeground(new java.awt.Color(255, 255, 255));
-        btnEditarProducto.setText("✎ Editar");
+        btnEditarProducto.setText(" Editar");
         btnEditarProducto.addActionListener(this::btnEditarProductoActionPerformed);
         jPanel1.add(btnEditarProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 10, 160, 40));
 
@@ -305,12 +304,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnEliminarProducto.setText("Eliminar");
         btnEliminarProducto.addActionListener(this::btnEliminarProductoActionPerformed);
         jPanel1.add(btnEliminarProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 10, 160, 40));
-
-        btnLimpiarProducto.setBackground(new java.awt.Color(98, 91, 117));
-        btnLimpiarProducto.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        btnLimpiarProducto.setForeground(new java.awt.Color(255, 255, 255));
-        btnLimpiarProducto.setText("Limpiar");
-        jPanel1.add(btnLimpiarProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 10, 160, 40));
 
         btnCerrarSesion.setBackground(new java.awt.Color(220, 53, 69));
         btnCerrarSesion.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
@@ -1241,7 +1234,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btnLimpiarCategoria;
     private javax.swing.JButton btnLimpiarCliente;
     private javax.swing.JButton btnLimpiarCompra;
-    private javax.swing.JButton btnLimpiarProducto;
     private javax.swing.JButton btnLimpiarVenta;
     private javax.swing.JButton btnNuevaCategoria;
     private javax.swing.JButton btnNuevoCliente;
