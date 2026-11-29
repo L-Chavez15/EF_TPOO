@@ -35,7 +35,7 @@ public class Producto
 
     public boolean setIdProducto(Integer idProducto) 
     {
-        if (idProducto > 0)
+        if (idProducto != null && idProducto > 0)
         {
             this.idProducto = idProducto;
             return true;
@@ -53,21 +53,26 @@ public class Producto
 
     public Boolean setNombre(String nombre) 
     {
-       if (nombre != null && nombre.length() > 0) 
-       {
-        if (nombre.trim().matches("[A-Z-a-z]+")) 
-        {
-            this.nombre = nombre;
-            return true;
+        if (nombre != null) {
+        nombre = nombre.trim();
+
+        if (!nombre.isEmpty()) {
+            if (nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*")) {
+                this.nombre = nombre;
+                return true;
+            } else {
+                System.out.println("ERROR: EL NOMBRE SOLO DEBE CONTENER LETRAS");
+                return false;
+            }
         } else {
-            System.out.println("ERROR: EL NOMBRE SOLO DEBE CONTENER LETRAS");
+            System.out.println("ERROR: INGRESE EL NOMBRE");
             return false;
         }
-       } else 
-       {
-        System.out.println("ERROR: INGRESE EL NOMBRE");
-        return false;
-       }
+        } 
+        else {
+            System.out.println("ERROR: INGRESE EL NOMBRE");
+            return false;
+        }
     }
 
     public String getTalla() {
@@ -76,10 +81,28 @@ public class Producto
 
     public boolean setTalla(String talla) 
     {
-        if (talla != null && talla.length() > 0)
+        if (talla != null)
         {
-            this.talla = talla;
-            return true;
+            talla = talla.trim();//.tirm=elimina espacios innecesarios
+
+            if (!talla.isEmpty())//verifica si la cadena está vacia
+            {
+                if (talla.matches("[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*"))
+                {
+                    this.talla = talla.toUpperCase();
+                    return true;
+                }
+                else
+                {
+                    System.out.println("ERROR: TALLA INVALIDA");
+                    return false;
+                }
+            }
+            else
+            {
+                System.out.println("ERROR: INGRESE LA TALLA");
+                return false;
+            }
         }
         else
         {
@@ -94,21 +117,34 @@ public class Producto
 
     public boolean setColor(String color) 
     {
-       if (color != null && color.length() > 0) 
-       {
-        if (color.matches("[A-Z-a-z]+")) 
-        { 
-            this.color = color;
-            return true;
-        } else {
-            System.out.println("ERROR: EL COLOR SOLO DEBE CONTENER LETRAS");
+        if (color != null)
+        {
+            color = color.trim();
+
+            if (!color.isEmpty())
+            {
+                if (color.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*"))
+                {
+                    this.color = color;
+                    return true;
+                }
+                else
+                {
+                    System.out.println("ERROR: EL COLOR SOLO DEBE CONTENER LETRAS");
+                    return false;
+                }
+            }
+            else
+            {
+                System.out.println("ERROR: INGRESE COLOR");
+                return false;
+            }
+        }
+        else
+        {
+            System.out.println("ERROR: INGRESE COLOR");
             return false;
         }
-       } else 
-       {
-        System.out.println("ERROR: INGRESE COLOR");
-        return false;
-       }
     }
 
     public double getPrecio() {
@@ -135,7 +171,7 @@ public class Producto
 
     public boolean setStock(Integer stock) 
     {
-        if (stock >= 0)
+        if (stock != null && stock >= 0)
         {
             this.stock = stock;
             return true;
@@ -151,8 +187,17 @@ public class Producto
         return categoria;
     }
 
-    public void setCategoria(Categoria categoria) {
-        this.categoria = categoria;
+    public boolean setCategoria(Categoria categoria) {
+        if (categoria != null)
+        {
+            this.categoria = categoria;
+            return true;
+        }
+        else
+        {
+            System.out.println("ERROR: CATEGORIA INVALIDA");
+            return false;
+        }
     }
     
     public double calcularPrecioFinal() 
@@ -172,6 +217,17 @@ public class Producto
             }
         }
     }
+    
+    public boolean validarDatos()
+    {
+        return setIdProducto(idProducto)
+            && setNombre(nombre)
+            && setTalla(talla)
+            && setColor(color)
+            && setPrecio(precio)
+            && setStock(stock)
+            && setCategoria(categoria);
+    }
 
     public void mostrar() 
     {
@@ -184,5 +240,4 @@ public class Producto
             System.out.println("Categoria: " + categoria.getNombreCategoria());
         }
     }
-
 }

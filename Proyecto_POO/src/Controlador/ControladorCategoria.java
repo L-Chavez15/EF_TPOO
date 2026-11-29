@@ -5,6 +5,7 @@
 package Controlador;
 
 import Modelo.Categoria;
+import Modelo.Producto;
 import java.util.ArrayList;
 
 /**
@@ -19,14 +20,28 @@ public class ControladorCategoria
     {
         if (categoria_nueva != null)
         {
-            if (this.buscar(categoria_nueva.getNombreCategoria()) == null)
+            String nombreCategoria = categoria_nueva.getNombreCategoria();
+
+            if (nombreCategoria != null && !nombreCategoria.trim().isEmpty())
             {
-                lista_categorias.add(categoria_nueva);
-                return true;
+                nombreCategoria = nombreCategoria.trim();
+
+                categoria_nueva.setNombreCategoria(nombreCategoria);
+
+                if (this.buscar(nombreCategoria) == null)
+                {
+                    lista_categorias.add(categoria_nueva);
+                    return true;
+                }
+                else
+                {
+                    System.out.println("ERROR: CATEGORIA YA REGISTRADA");
+                    return false;
+                }
             }
             else
             {
-                System.out.println("ERROR: CATEGORIA YA REGISTRADA");
+                System.out.println("ERROR: NOMBRE DE CATEGORIA NO VALIDO");
                 return false;
             }
         }
@@ -40,6 +55,8 @@ public class ControladorCategoria
     {
         if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
         {
+            nombreNuevo = nombreNuevo.trim();
+
             Categoria categoria_editar = null;
 
             for (Categoria c : lista_categorias)
@@ -56,13 +73,14 @@ public class ControladorCategoria
                 {
                     if (!c.getIdCategoria().equals(idCategoria))
                     {
-                        if (c.getNombreCategoria().equalsIgnoreCase(nombreNuevo))
+                        if (c.getNombreCategoria().trim().equalsIgnoreCase(nombreNuevo))
                         {
                             System.out.println("ERROR: CATEGORIA YA REGISTRADA");
                             return false;
                         }
                     }
                 }
+
                 categoria_editar.setNombreCategoria(nombreNuevo);
                 categoria_editar.setDescripcion(descripcionNueva);
                 return true;
@@ -70,13 +88,22 @@ public class ControladorCategoria
         }
         return false;
     }
-    public boolean eliminar(Integer idCategoria)
+    public boolean eliminar(Integer idCategoria, ArrayList<Producto> lista_productos)
     {
-        Categoria categoria_eliminar = buscarPorId(idCategoria);
+        Categoria categoria_eliminar = buscarPorId(idCategoria);//busca lo que queremos eliminar
 
-        if (categoria_eliminar != null)
+        if (categoria_eliminar != null)// comprueba que exista la categoria
         {
-            lista_categorias.remove(categoria_eliminar);
+            for (Producto p : lista_productos)
+            {
+                if (p.getCategoria() != null
+                        && p.getCategoria().getIdCategoria().equals(idCategoria))// compra el ID de la categoria
+                {
+                    return false;
+                }
+            }
+
+            lista_categorias.remove(categoria_eliminar);//elimina la categpría de la lista
             return true;
         }
         else
@@ -86,11 +113,16 @@ public class ControladorCategoria
     }
     public Categoria buscar(String nombre)
     {
-        for (Categoria c : lista_categorias)
+         if (nombre != null && !nombre.trim().isEmpty())
         {
-            if (c.getNombreCategoria().equalsIgnoreCase(nombre))
+            nombre = nombre.trim();
+
+            for (Categoria c : lista_categorias)
             {
-                return c;
+                if (c.getNombreCategoria().trim().equalsIgnoreCase(nombre))//compara nombers
+                {
+                    return c;
+                }
             }
         }
         return null;
@@ -104,7 +136,6 @@ public class ControladorCategoria
                 return c;
             }
         }
-
         return null;
     }
 

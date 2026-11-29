@@ -50,5 +50,9 @@ public class Categoria
         System.out.println("Nombre: " + nombreCategoria);
         System.out.println("Descripcion: " + descripcion);
     }
-    
+    @Override//sobrescribiendo un método
+    public String toString()
+    {
+        return nombreCategoria;
+    }
 }

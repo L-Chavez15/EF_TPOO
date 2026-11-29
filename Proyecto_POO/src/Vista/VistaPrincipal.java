@@ -993,96 +993,138 @@ public class VistaPrincipal extends javax.swing.JFrame {
         // TODO add your handling code here:
         //obtenemos la fila seleccionada
         int fila = tblProductos.getSelectedRow();
-        //verificamos que se haya seleccionado un producto
-        if (fila != -1)
+
+        if (fila == -1)
         {
-            //obtenemos el ID y buscamos el producto
-            Integer idProducto = (Integer) tblProductos.getValueAt(fila, 0);
-            Producto producto_editar = controladorProducto.buscar(idProducto);
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN PRODUCTO");
+            return;
+        }
 
-            //solicitamos los nuevos datos
-            String nombreNuevo = JOptionPane.showInputDialog(this, "Ingrese el nuevo nombre:", producto_editar.getNombre());
-            String tallaNueva = JOptionPane.showInputDialog(this, "Ingrese la nueva talla:", producto_editar.getTalla());
-            String colorNuevo = JOptionPane.showInputDialog(this, "Ingrese el nuevo color:", producto_editar.getColor());
-            String precioTexto = JOptionPane.showInputDialog(this, "Ingrese el nuevo precio:", producto_editar.getPrecio());
-            String stockTexto = JOptionPane.showInputDialog(this, "Ingrese el nuevo stock:", producto_editar.getStock());
+        // Obtenemos el producto seleccionado
+        Integer idProducto = (Integer) tblProductos.getValueAt(fila, 0);
+        Producto producto_editar = controladorProducto.buscar(idProducto);
 
-            //verificamos que no se haya cancelado o dejado campos vacios
-            if (nombreNuevo == null || tallaNueva == null || colorNuevo == null || precioTexto == null || stockTexto == null
-                    || nombreNuevo.trim().isEmpty() || tallaNueva.trim().isEmpty() || colorNuevo.trim().isEmpty()
-                    || precioTexto.trim().isEmpty() || stockTexto.trim().isEmpty())
-            {
-                JOptionPane.showMessageDialog(this, "TODOS LOS CAMPOS SON OBLIGATORIOS");
-                return;
-            }
-            //convertimos el precio y stock ingresados
-            double precioNuevo;
-            Integer stockNuevo;
-            try
-            {
-                precioNuevo = Double.parseDouble(precioTexto.trim());
-                stockNuevo = Integer.parseInt(stockTexto.trim());
-            }
-            catch (NumberFormatException e)
-            {
-                JOptionPane.showMessageDialog(this, "EL PRECIO Y STOCK DEBEN SER NUMERICOS");
-                return;
-            }
-            //obtenemos los registros existentes
-            java.util.ArrayList<Categoria> listaCategorias = controladorCategoria.obtenerTodos();
+        // Solicitamos los nuevos datos
+        String nombreNuevo = JOptionPane.showInputDialog(this, "Ingrese el nuevo nombre:", producto_editar.getNombre());
+        String tallaNueva = JOptionPane.showInputDialog(this, "Ingrese la nueva talla:", producto_editar.getTalla());
+        String colorNuevo = JOptionPane.showInputDialog(this, "Ingrese el nuevo color:", producto_editar.getColor());
+        String precioTexto = JOptionPane.showInputDialog(this, "Ingrese el nuevo precio:", producto_editar.getPrecio());
+        String stockTexto = JOptionPane.showInputDialog(this, "Ingrese el nuevo stock:", producto_editar.getStock());
 
-            //verificamos que contenga registros
-            if (listaCategorias.isEmpty())
-            {
-                JOptionPane.showMessageDialog(this, "PRIMERO DEBE REGISTRAR UNA CATEGORIA");
-                return;
-            }
+        // Verificamos que no se haya cancelado ni dejado campos vacíos
+        if (nombreNuevo == null || tallaNueva == null || colorNuevo == null
+                || precioTexto == null || stockTexto == null)
+        {
+            return;
+        }
 
-            //guarda los nombres de las categorías registradas
-            String[] nombresCategorias = new String[listaCategorias.size()];
+        nombreNuevo = nombreNuevo.trim();
+        tallaNueva = tallaNueva.trim();
+        colorNuevo = colorNuevo.trim();
+        precioTexto = precioTexto.trim();
+        stockTexto = stockTexto.trim();
 
-            for (int i = 0; i < listaCategorias.size(); i++)
-            {
-                nombresCategorias[i] = listaCategorias.get(i).getNombreCategoria();
-            }
+        if (nombreNuevo.isEmpty() || tallaNueva.isEmpty() || colorNuevo.isEmpty()
+                || precioTexto.isEmpty() || stockTexto.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "TODOS LOS CAMPOS SON OBLIGATORIOS");
+            return;
+        }
 
-            //mostramos las categorías para que el usuario seleccione una
-            String categoriaSeleccionada = (String) JOptionPane.showInputDialog(
-                    this,
-                    "Seleccione la nueva categoría:",
-                    "Categoría",
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    nombresCategorias,
-                    producto_editar.getCategoria().getNombreCategoria()
-            );
+        // Validamos nombre y color
+        String patronTexto = "[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*";
 
-            //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con la edición
-            if (categoriaSeleccionada == null)
-            {
-                return;
-            }
+        if (!nombreNuevo.matches(patronTexto))
+        {
+            JOptionPane.showMessageDialog(this, "EL NOMBRE SOLO DEBE CONTENER LETRAS");
+            return;
+        }
 
-            //buscamos la categoría seleccionada
-            Categoria categoriaNueva = controladorCategoria.buscar(categoriaSeleccionada);
+        if (!colorNuevo.matches(patronTexto))
+        {
+            JOptionPane.showMessageDialog(this, "EL COLOR SOLO DEBE CONTENER LETRAS");
+            return;
+        }
 
-            //intentamos modificar el producto
-            if (controladorProducto.editar(idProducto, nombreNuevo.trim(), tallaNueva.trim(),
-                    colorNuevo.trim(), precioNuevo, stockNuevo, categoriaNueva))
-            {
-                //actualizamos la tabla de productos
-                actualizarTablaProductos();
+        // Validamos el formato de talla
+        if (!tallaNueva.matches("[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*"))
+        {
+            JOptionPane.showMessageDialog(this, "TALLA INVALIDA");
+            return;
+        }
 
-                JOptionPane.showMessageDialog(this, "PRODUCTO MODIFICADO CORRECTAMENTE");
-            }
-            else
-            {
-                JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR EL PRODUCTO");
-            }
+        // Convertimos precio y stock
+        double precioNuevo;
+        Integer stockNuevo;
+
+        try
+        {
+            precioNuevo = Double.parseDouble(precioTexto);
+            stockNuevo = Integer.parseInt(stockTexto);
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "EL PRECIO Y STOCK DEBEN SER NUMERICOS");
+            return;
+        }
+
+        // Validamos precio y stock
+        if (precioNuevo <= 0)
+        {
+            JOptionPane.showMessageDialog(this, "EL PRECIO DEBE SER MAYOR A CERO");
+            return;
+        }
+
+        if (stockNuevo < 0)
+        {
+            JOptionPane.showMessageDialog(this, "EL STOCK NO PUEDE SER NEGATIVO");
+            return;
+        }
+
+        // Obtenemos las categorías
+        java.util.ArrayList<Categoria> listaCategorias = controladorCategoria.obtenerTodos();
+
+        if (listaCategorias.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "PRIMERO DEBE REGISTRAR UNA CATEGORIA");
+            return;
+        }
+
+        String[] nombresCategorias = new String[listaCategorias.size()];
+
+        for (int i = 0; i < listaCategorias.size(); i++)
+        {
+            nombresCategorias[i] = listaCategorias.get(i).getNombreCategoria();
+        }
+
+        // Seleccionamos la categoría
+        String categoriaSeleccionada = (String) JOptionPane.showInputDialog(
+                this,
+                "Seleccione la nueva categoría:",
+                "Categoría",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                nombresCategorias,
+                producto_editar.getCategoria().getNombreCategoria()
+        );
+
+        if (categoriaSeleccionada == null)
+        {
+            return;
+        }
+
+        Categoria categoriaNueva = controladorCategoria.buscar(categoriaSeleccionada);
+
+        // Modificamos el producto
+        if (controladorProducto.editar(idProducto, nombreNuevo, tallaNueva.toUpperCase(),
+                colorNuevo, precioNuevo, stockNuevo, categoriaNueva))
+        {
+            actualizarTablaProductos();
+            JOptionPane.showMessageDialog(this, "PRODUCTO MODIFICADO CORRECTAMENTE");
         }
         else
         {
-            JOptionPane.showMessageDialog(this, "SELECCIONE UN PRODUCTO");
+            JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR EL PRODUCTO");
         }
     }//GEN-LAST:event_btnEditarProductoActionPerformed
 
@@ -1129,10 +1171,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         {
             Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
             Categoria categoria_editar = controladorCategoria.buscarPorId(idCategoria);
+
             String nombreNuevo = JOptionPane.showInputDialog(this,"Ingrese el nuevo nombre:",categoria_editar.getNombreCategoria());
 
             if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
             {
+                //Limpiamos los espacios al inicio y al final
+                nombreNuevo = nombreNuevo.trim();
+
                 String descripcionNueva = JOptionPane.showInputDialog(this,"Ingrese la nueva descripcion:",categoria_editar.getDescripcion());
 
                 if (descripcionNueva != null)
@@ -1170,7 +1216,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
             if (respuesta == JOptionPane.YES_OPTION)
             {
-                if (controladorCategoria.eliminar(idCategoria))
+                if (controladorCategoria.eliminar(idCategoria, controladorProducto.obtenerTodos()))
                 {
                     actualizarTablaCategorias();
 
@@ -1190,48 +1236,88 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
     private void btnNuevoProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoProductoActionPerformed
         //solicitamos el nombre del producto
+        //solicitamos el nombre del producto
         String nombre = JOptionPane.showInputDialog(this, "Ingrese el nombre del producto:");
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
+
+        //verificamos si el usuario cancelo
         if (nombre == null)
         {
             return;
         }
+
         //eliminamos los espacios al inicio y al final
         nombre = nombre.trim();
+
+        //verificamos que el nombre no este vacio
+        if (nombre.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "EL NOMBRE ES OBLIGATORIO");
+            return;
+        }
+
+        //verificamos que el nombre solo contenga letras
+        if (!nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*"))
+        {
+            JOptionPane.showMessageDialog(this, "EL NOMBRE SOLO DEBE CONTENER LETRAS");
+            return;
+        }
 
         //solicitamos la talla del producto
         String talla = JOptionPane.showInputDialog(this, "Ingrese la talla del producto:");
 
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
+        //verificamos si el usuario cancelo
         if (talla == null)
         {
             return;
         }
+
         //eliminamos los espacios al inicio y al final
         talla = talla.trim();
+
+        //verificamos que la talla no este vacia
+        if (talla.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "LA TALLA ES OBLIGATORIA");
+            return;
+        }
+
         //solicitamos el color del producto
         String color = JOptionPane.showInputDialog(this, "Ingrese el color del producto:");
 
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
+        //verificamos si el usuario cancelo
         if (color == null)
         {
             return;
         }
+
         //eliminamos los espacios al inicio y al final
         color = color.trim();
+
+        //verificamos que el color no este vacio
+        if (color.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "EL COLOR ES OBLIGATORIO");
+            return;
+        }
+
+        //verificamos que el color solo contenga letras
+        if (!color.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*"))
+        {
+            JOptionPane.showMessageDialog(this, "EL COLOR SOLO DEBE CONTENER LETRAS");
+            return;
+        }
 
         //verificamos si existe un producto con la misma combinación de nombre, talla y color
         if (controladorProducto.existeProducto(nombre, talla, color))
         {
-            JOptionPane.showMessageDialog(this, "EL PRODUCTO YA SE ENCUENTRA REGISTRADO");
+            JOptionPane.showMessageDialog(this, "EL PRODUCTO YA EXISTE");
             return;
         }
-
 
         //solicitamos el precio del producto
         String precioTexto = JOptionPane.showInputDialog(this, "Ingrese el precio del producto:");
 
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
+        //verificamos si el usuario cancelo
         if (precioTexto == null)
         {
             return;
@@ -1240,7 +1326,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         //eliminamos los espacios al inicio y al final
         precioTexto = precioTexto.trim();
 
-        //convertimos el precio ingresado a double
+        //verificamos que el precio no este vacio
+        if (precioTexto.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "EL PRECIO ES OBLIGATORIO");
+            return;
+        }
+
+        //convertimos el precio a double
         double precio;
 
         try
@@ -1255,71 +1348,74 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
         //solicitamos el stock del producto
         String stockTexto = JOptionPane.showInputDialog(this, "Ingrese el stock del producto:");
-
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
+        //verificamos si el usuario cancelo
         if (stockTexto == null)
         {
             return;
         }
-
         //eliminamos los espacios al inicio y al final
         stockTexto = stockTexto.trim();
-
-        //convertimos el stock ingresado a entero
+        //verificamos que el stock no este vacio
+        if (stockTexto.isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "EL STOCK ES OBLIGATORIO");
+            return;
+        }
+        //convertimos el stock a entero
         int stock;
-
         try
         {
             stock = Integer.parseInt(stockTexto);
         }
         catch (NumberFormatException e)
         {
-            JOptionPane.showMessageDialog(this, "EL STOCK DEBE SER UN NUMERO ENTERO");
+            JOptionPane.showMessageDialog(this, "EL STOCK DEBE SER NUMERICO");
             return;
         }
 
+        //obtenemos las categorias registradas
+        ArrayList<Categoria> lista_categorias = controladorCategoria.obtenerTodos();
 
-        //obtenemos los registros existentes
-        java.util.ArrayList<Categoria> listaCategorias = controladorCategoria.obtenerTodos();
-
-        //verificamos que contenga registros
-        if (listaCategorias.isEmpty())
+        //verificamos si existen categorias registradas
+        if (lista_categorias.isEmpty())
         {
-            JOptionPane.showMessageDialog(this, "PRIMERO DEBE REGISTRAR UNA CATEGORIA");
+            JOptionPane.showMessageDialog(this, "NO EXISTEN CATEGORIAS REGISTRADAS");
             return;
         }
-        //guarda los nombres de las categorías registradas
-        String[] nombresCategorias = new String[listaCategorias.size()];
 
-        for (int i = 0; i < listaCategorias.size(); i++)
-        {
-            nombresCategorias[i] = listaCategorias.get(i).getNombreCategoria();
-        }
-        //mostramos las categorías para que el usuario seleccione una
-        String categoriaSeleccionada = (String) JOptionPane.showInputDialog(
+        //mostramos las categorias para seleccionar
+        Categoria categoria_seleccionada = (Categoria) JOptionPane.showInputDialog(
                 this,
-                "Seleccione la categoría del producto:",
-                "Categoría",
+                "Seleccione una categoria:",
+                "Categoria del producto",
                 JOptionPane.QUESTION_MESSAGE,
                 null,
-                nombresCategorias,
-                nombresCategorias[0]
+                lista_categorias.toArray(),
+                lista_categorias.get(0)
         );
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (categoriaSeleccionada == null)
+
+        //verificamos si el usuario cancelo la seleccion
+        if (categoria_seleccionada == null)
         {
             return;
         }
-        //buscamos la categoría seleccionada
-        Categoria categoria = controladorCategoria.buscar(categoriaSeleccionada);
 
-        //creamos el objeto Producto
-        Producto nuevoProducto = new Producto(contadorProducto,nombre,talla,color,precio,stock,categoria);
-        //verificamos los datos del producto utilizando sus métodos
-        if (controladorProducto.agregar(nuevoProducto))
+        //creamos el objeto producto
+        Producto producto_nuevo = new Producto(
+                contadorProducto,
+                nombre,
+                talla,
+                color,
+                precio,
+                stock,
+                categoria_seleccionada
+        );
+
+        //registramos el producto en el controlador
+        if (controladorProducto.agregar(producto_nuevo))
         {
-            //aumentamos el contador de productos
             contadorProducto++;
+
             //actualizamos la tabla de productos
             actualizarTablaProductos();
 
@@ -1412,8 +1508,12 @@ public class VistaPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "CLIENTE REGISTRADO CORRECTAMENTE");
         }
         else
-        {
-            JOptionPane.showMessageDialog(this, "EL DOCUMENTO YA ESTA REGISTRADO");
+        {   
+            JOptionPane.showMessageDialog(this,
+                    "LOS DATOS INGRESADOS SON INVALIDOS O EL DOCUMENTO YA ESTA REGISTRADO.\n"
+                    + "VERIFIQUE LA INFORMACION E INTENTE NUEVAMENTE.",
+                    "ERROR DE REGISTRO",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnNuevoClienteActionPerformed
 
@@ -1459,15 +1559,18 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private void btnEditarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarClienteActionPerformed
         // TODO add your handling code here:
         //obtenemos la fila seleccionada
-        int fila = tblClientes.getSelectedRow();
-        //verificamos que se haya seleccionado un cliente
+         int fila = tblClientes.getSelectedRow();
+
+        // VERIFICAMOS QUE SE HAYA SELECCIONADO UN CLIENTE
         if (fila != -1)
         {
-            //obtenemos el ID del cliente
+            // OBTENEMOS EL ID DEL CLIENTE
             int idCliente = (int) tblClientes.getValueAt(fila, 0);
-            //buscamos al cliente
+
+            // BUSCAMOS AL CLIENTE
             Cliente cliente_editar = controladorCliente.buscarPorId(idCliente);
-            //solicitamos el tipo de documento
+
+            // SOLICITAMOS EL TIPO DE DOCUMENTO
             String[] tiposDocumento = {"DNI", "CE"};
 
             String tipoDoc = (String) JOptionPane.showInputDialog(
@@ -1479,44 +1582,77 @@ public class VistaPrincipal extends javax.swing.JFrame {
                     tiposDocumento,
                     cliente_editar.getTipoDoc()
             );
-            //verificamos si se cancelo
+
+            // VERIFICAMOS SI SE CANCELÓ
             if (tipoDoc == null)
             {
                 return;
             }
-            //solicitamos los nuevos datos
-            String nroDoc = JOptionPane.showInputDialog(this, "Ingrese el nuevo documento:", cliente_editar.getNroDoc());
-            String nombre = JOptionPane.showInputDialog(this, "Ingrese el nuevo nombre:", cliente_editar.getNombre());
-            String apellido_pa = JOptionPane.showInputDialog(this, "Ingrese el nuevo apellido paterno:", cliente_editar.getApellido_pa());
-            String apellido_ma = JOptionPane.showInputDialog(this, "Ingrese el nuevo apellido materno:", cliente_editar.getApellido_ma());
-            String telefono = JOptionPane.showInputDialog(this, "Ingrese el nuevo telefono:", cliente_editar.getTelefono());
-            
-            //verificamos que no se haya cancelado o dejado campos vacios
-            if (nroDoc == null || nombre == null || apellido_pa == null || apellido_ma == null || telefono == null
-                    || nroDoc.trim().isEmpty() || nombre.trim().isEmpty()
-                    || apellido_pa.trim().isEmpty() || apellido_ma.trim().isEmpty()
-                    || telefono.trim().isEmpty())
+
+            // SOLICITAMOS LOS NUEVOS DATOS
+            String nroDoc = JOptionPane.showInputDialog(this,
+                    "Ingrese el nuevo documento:", cliente_editar.getNroDoc());
+
+            if (nroDoc == null)
             {
-                JOptionPane.showMessageDialog(this, "TODOS LOS CAMPOS SON OBLIGATORIOS");
                 return;
             }
-            //intentamos modificar el cliente
-            if (controladorCliente.editar(idCliente, tipoDoc, nroDoc.trim(),
-                    nombre.trim(), apellido_pa.trim(), apellido_ma.trim(), telefono.trim()))
+
+            String nombre = JOptionPane.showInputDialog(this,
+                    "Ingrese el nuevo nombre:", cliente_editar.getNombre());
+
+            if (nombre == null)
             {
-                //actualizamos la tabla
+                return;
+            }
+
+            String apellido_pa = JOptionPane.showInputDialog(this,
+                    "Ingrese el nuevo apellido paterno:", cliente_editar.getApellido_pa());
+
+            if (apellido_pa == null)
+            {
+                return;
+            }
+
+            String apellido_ma = JOptionPane.showInputDialog(this,
+                    "Ingrese el nuevo apellido materno:", cliente_editar.getApellido_ma());
+
+            if (apellido_ma == null)
+            {
+                return;
+            }
+
+            String telefono = JOptionPane.showInputDialog(this,
+                    "Ingrese el nuevo telefono:", cliente_editar.getTelefono());
+
+            if (telefono == null)
+            {
+                return;
+            }
+
+            // INTENTAMOS MODIFICAR EL CLIENTE
+            if (controladorCliente.editar(idCliente, tipoDoc, nroDoc,
+                    nombre, apellido_pa, apellido_ma, telefono))
+            {
+                // ACTUALIZAMOS LA TABLA
                 actualizarTablaClientes();
 
-                JOptionPane.showMessageDialog(this, "CLIENTE MODIFICADO CORRECTAMENTE");
+                JOptionPane.showMessageDialog(this,
+                        "CLIENTE MODIFICADO CORRECTAMENTE");
             }
             else
             {
-                JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR EL CLIENTE: DOCUMENTO DUPLICADO");
+                JOptionPane.showMessageDialog(this,
+                        "LOS DATOS INGRESADOS SON INVALIDOS O EL DOCUMENTO/TELEFONO YA ESTA REGISTRADO.\n"
+                        + "VERIFIQUE LA INFORMACION E INTENTE NUEVAMENTE.",
+                        "ERROR DE MODIFICACION",
+                        JOptionPane.ERROR_MESSAGE);
             }
         }
         else
         {
-            JOptionPane.showMessageDialog(this, "SELECCIONE UN CLIENTE");
+            JOptionPane.showMessageDialog(this,
+                    "SELECCIONE UN CLIENTE");
         }
     }//GEN-LAST:event_btnEditarClienteActionPerformed
 

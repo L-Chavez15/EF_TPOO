@@ -13,7 +13,7 @@ import java.util.ArrayList;
  * @author leoch
  */
 public class ControladorPersona 
-{
+{ 
      private ArrayList<Persona> lista_personas = new ArrayList();
 
     public boolean agregar(Persona persona_nueva)
@@ -88,5 +88,4 @@ public class ControladorPersona
             }
         }
     }
-    
 }

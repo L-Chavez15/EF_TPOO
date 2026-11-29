@@ -14,7 +14,7 @@ public class Empleado extends Persona
     private String contrasena;
     private double sueldo;
 
-    public Empleado() 
+ public Empleado() 
     {
     }
     public Empleado(String usuario, String contrasena, double sueldo, String nombre,String apellidoPa, String apellidoMa, String tipoDoc, String nroDoc, String telefono) {

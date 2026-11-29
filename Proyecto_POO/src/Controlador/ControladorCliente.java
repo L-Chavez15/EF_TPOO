@@ -18,34 +18,48 @@ public class ControladorCliente
     public boolean agregar(Cliente cliente_nuevo)//Recibe un cliente y comprieba que no sea nulo
     {
         if (cliente_nuevo != null)
+    {
+        if (cliente_nuevo.getTipoDoc() != null
+                && cliente_nuevo.getNroDoc() != null
+                && cliente_nuevo.getNombre() != null
+                && cliente_nuevo.getApellido_pa() != null
+                && cliente_nuevo.getApellido_ma() != null
+                && cliente_nuevo.getTelefono() != null)
         {
-            if (this.buscar(cliente_nuevo.getNroDoc()) == null)//verifica si ya exite un cliente con el mismo Documento
+            for (Cliente c : lista_clientes)//recorre toda la lista
             {
-                lista_clientes.add(cliente_nuevo);
-                return true;
+                if (c.getNroDoc().equals(cliente_nuevo.getNroDoc())
+                        || c.getTelefono().equals(cliente_nuevo.getTelefono()))
+                {
+                    return false;
+                }
             }
-            else
-            {
-                System.out.println("ERROR: EL CLIENTE YA ESTA REGISTRADO");
-                return false;
-            }
+
+            lista_clientes.add(cliente_nuevo);
+            return true;
         }
         else
         {
-            System.out.println("ERROR: CLIENTE NO VALIDO");
             return false;
         }
     }
-    public Cliente buscar(String nroDoc)
+    else
     {
-        for (Cliente c : lista_clientes)
+        return false;
+    }
+    }
+    public Cliente buscar(String nroDoc)
         {
-            if (c.getNroDoc().equals(nroDoc))
+        if (nroDoc != null)
+        {
+            nroDoc = nroDoc.trim();
+
+            for (Cliente c : lista_clientes)
             {
-                return c;
+                if (c.getNroDoc().equals(nroDoc))
+                    return c;
             }
         }
-
         return null;
     }
     public Cliente buscarPorId(int idCliente)
@@ -63,6 +77,16 @@ public class ControladorCliente
     //Recibe el ID que vamos a modificar y todos sus nuevos datos
     public boolean editar(int idCliente, String tipoDoc, String nroDoc,String nombre, String apellido_pa, String apellido_ma, String telefono)
     {
+        if (nroDoc != null)
+        {
+            nroDoc = nroDoc.trim();
+        }
+
+        if (telefono != null)
+        {
+            telefono = telefono.trim();
+        }
+
         Cliente cliente_editar = null;
 
         for (Cliente c : lista_clientes)
@@ -75,24 +99,35 @@ public class ControladorCliente
 
         if (cliente_editar != null)
         {
-            //Recorremos nuevamente la lista para comprobar si el nuevo número de documento ya pertenece a otro
             for (Cliente c : lista_clientes)
             {
                 if (c.getIdCliente() != idCliente)
                 {
-                    if (c.getNroDoc().equals(nroDoc))
+                    if (c.getNroDoc().equals(nroDoc)
+                            || c.getTelefono().equals(telefono))
                     {
-                        System.out.println("ERROR: DOCUMENTO YA REGISTRADO");
                         return false;
                     }
                 }
             }
-            //IMPORTANTE: VALIDAR SETTER DE PERSONA
-            Cliente cliente_nuevo = new Cliente(idCliente, tipoDoc, nroDoc,nombre, apellido_pa, apellido_ma, telefono);
 
-            lista_clientes.set(lista_clientes.indexOf(cliente_editar), cliente_nuevo);
+            Cliente cliente_nuevo = new Cliente(idCliente, tipoDoc, nroDoc,
+                    nombre, apellido_pa, apellido_ma, telefono);
 
-            return true;
+            if (cliente_nuevo.getTipoDoc() != null
+                    && cliente_nuevo.getNroDoc() != null
+                    && cliente_nuevo.getNombre() != null
+                    && cliente_nuevo.getApellido_pa() != null
+                    && cliente_nuevo.getApellido_ma() != null
+                    && cliente_nuevo.getTelefono() != null)
+            {
+                lista_clientes.set(lista_clientes.indexOf(cliente_editar), cliente_nuevo);
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
 
         return false;

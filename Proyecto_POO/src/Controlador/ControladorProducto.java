@@ -14,20 +14,29 @@ import java.util.ArrayList;
  */
 public class ControladorProducto 
 {
+    
     private ArrayList<Producto> lista_productos = new ArrayList();
 
     public boolean agregar(Producto producto_nuevo)
     {
         if (producto_nuevo != null)
         {
-            if (this.buscar(producto_nuevo.getIdProducto()) == null)
+            if (producto_nuevo.validarDatos())
             {
-                lista_productos.add(producto_nuevo);
-                return true;
+                if (this.buscar(producto_nuevo.getIdProducto()) == null)
+                {
+                    lista_productos.add(producto_nuevo);
+                    return true;
+                }
+                else
+                {
+                    System.out.println("ERROR: EL ID DEL PRODUCTO YA ESTA REGISTRADO");
+                    return false;
+                }
             }
             else
             {
-                System.out.println("ERROR: EL ID DEL PRODUCTO YA ESTA REGISTRADO");
+                System.out.println("ERROR: DATOS DEL PRODUCTO INVALIDOS");
                 return false;
             }
         }
@@ -141,5 +150,4 @@ public class ControladorProducto
             System.out.println("----------------------------");
         }
     }
-    
 }
