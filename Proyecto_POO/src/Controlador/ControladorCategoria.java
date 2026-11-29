@@ -19,14 +19,28 @@ public class ControladorCategoria
     {
         if (categoria_nueva != null)
         {
-            if (this.buscar(categoria_nueva.getNombreCategoria()) == null)
+            String nombreCategoria = categoria_nueva.getNombreCategoria();// obtenemos en nombre que queremos registrar y la guaradamos 
+
+            if (nombreCategoria != null && !nombreCategoria.trim().isEmpty())
             {
-                lista_categorias.add(categoria_nueva);
-                return true;
+                nombreCategoria = nombreCategoria.trim();//Limpiamos los espacios sobrantes
+
+                categoria_nueva.setNombreCategoria(nombreCategoria);
+
+                if (this.buscar(nombreCategoria) == null)
+                {
+                    lista_categorias.add(categoria_nueva);
+                    return true;
+                }
+                else
+                {
+                    System.out.println("ERROR: CATEGORIA YA REGISTRADA");
+                    return false;
+                }
             }
             else
             {
-                System.out.println("ERROR: CATEGORIA YA REGISTRADA");
+                System.out.println("ERROR: NOMBRE DE CATEGORIA NO VALIDO");
                 return false;
             }
         }
@@ -40,6 +54,8 @@ public class ControladorCategoria
     {
         if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
         {
+            nombreNuevo = nombreNuevo.trim();//el nombre modificado se almacena sin espacios al inicio ni al final
+
             Categoria categoria_editar = null;
 
             for (Categoria c : lista_categorias)
@@ -56,13 +72,14 @@ public class ControladorCategoria
                 {
                     if (!c.getIdCategoria().equals(idCategoria))
                     {
-                        if (c.getNombreCategoria().equalsIgnoreCase(nombreNuevo))
+                        if (c.getNombreCategoria().trim().equalsIgnoreCase(nombreNuevo))//evita duplicados
                         {
                             System.out.println("ERROR: CATEGORIA YA REGISTRADA");
                             return false;
                         }
                     }
                 }
+
                 categoria_editar.setNombreCategoria(nombreNuevo);
                 categoria_editar.setDescripcion(descripcionNueva);
                 return true;
@@ -86,11 +103,16 @@ public class ControladorCategoria
     }
     public Categoria buscar(String nombre)
     {
-        for (Categoria c : lista_categorias)
+        if (nombre != null && !nombre.trim().isEmpty())
         {
-            if (c.getNombreCategoria().equalsIgnoreCase(nombre))
+            nombre = nombre.trim();
+
+            for (Categoria c : lista_categorias)
             {
-                return c;
+                if (c.getNombreCategoria().trim().equalsIgnoreCase(nombre))//compara los nombres
+                {
+                    return c;
+                }
             }
         }
         return null;

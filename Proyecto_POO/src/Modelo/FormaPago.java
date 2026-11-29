@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public class FormaPago 
 {
     private LocalDate fechaPago;
-    private double montoPago;
+    private Double montoPago;
     private String metodoPago;
 
     public FormaPago(LocalDate fechaPago, double montoPago, String metodoPago) {

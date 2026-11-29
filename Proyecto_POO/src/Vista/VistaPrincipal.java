@@ -1084,10 +1084,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         {
             Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
             Categoria categoria_editar = controladorCategoria.buscarPorId(idCategoria);
+
             String nombreNuevo = JOptionPane.showInputDialog(this,"Ingrese el nuevo nombre:",categoria_editar.getNombreCategoria());
 
             if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
             {
+                //Limpiamos los espacios al inicio y al final
+                nombreNuevo = nombreNuevo.trim();
+
                 String descripcionNueva = JOptionPane.showInputDialog(this,"Ingrese la nueva descripcion:",categoria_editar.getDescripcion());
 
                 if (descripcionNueva != null)
