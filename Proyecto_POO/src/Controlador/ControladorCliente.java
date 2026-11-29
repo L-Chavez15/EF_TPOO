@@ -75,6 +75,7 @@ public class ControladorCliente
 
         if (cliente_editar != null)
         {
+            //Recorremos nuevamente la lista para comprobar si el nuevo número de documento ya pertenece a otro
             for (Cliente c : lista_clientes)
             {
                 if (c.getIdCliente() != idCliente)
@@ -86,12 +87,31 @@ public class ControladorCliente
                     }
                 }
             }
-
-            Cliente cliente_nuevo = new Cliente(idCliente, tipoDoc, nroDoc,
-                    nombre, apellido_pa, apellido_ma, telefono);
+            //IMPORTANTE: VALIDAR SETTER DE PERSONA
+            Cliente cliente_nuevo = new Cliente(idCliente, tipoDoc, nroDoc,nombre, apellido_pa, apellido_ma, telefono);
 
             lista_clientes.set(lista_clientes.indexOf(cliente_editar), cliente_nuevo);
 
+            return true;
+        }
+
+        return false;
+    }
+    public boolean eliminar(int idCliente)
+    {
+        Cliente cliente_eliminar = null;//Creamos variable donde almacenará el cliente que queremeos eliminar
+
+        for (Cliente c : lista_clientes)//Recorremos todos los clientes registrados y comparamos IDs
+        {
+            if (c.getIdCliente() == idCliente)
+            {
+                cliente_eliminar = c;
+            }
+        }
+
+        if (cliente_eliminar != null)
+        {
+            lista_clientes.remove(cliente_eliminar);
             return true;
         }
 

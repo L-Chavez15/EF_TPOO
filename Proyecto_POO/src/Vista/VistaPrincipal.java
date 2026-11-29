@@ -6,6 +6,8 @@ package Vista;
 
 import Controlador.ControladorCategoria;
 import Controlador.ControladorProducto;
+import Controlador.ControladorCliente;
+import Modelo.Cliente;
 import Modelo.Categoria;
 import Modelo.Producto;
 import java.awt.Color;
@@ -21,9 +23,11 @@ public class VistaPrincipal extends javax.swing.JFrame {
     
     private ControladorCategoria controladorCategoria;
     private ControladorProducto controladorProducto;
+    private ControladorCliente controladorCliente;
     
     private int contadorCategoria = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorProducto = 1;//Este contador permitirá asignar IDs consecutivos
+    private int contadorCliente = 1;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VistaPrincipal.class.getName());
 
     /**
@@ -35,6 +39,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         
         controladorCategoria = new ControladorCategoria();
         controladorProducto = new ControladorProducto();
+        controladorCliente = new ControladorCliente();
     }
     private void actualizarTablaCategorias()
     {
@@ -70,6 +75,26 @@ public class VistaPrincipal extends javax.swing.JFrame {
                 nombreCategoria,
                 p.getPrecio(),
                 p.getStock()
+            });
+        }
+    }
+    
+    private void actualizarTablaClientes()
+    {
+        //Obtenemos el modelo de la tabla tblClientes
+        javax.swing.table.DefaultTableModel modelo =(javax.swing.table.DefaultTableModel) tblClientes.getModel();
+        modelo.setRowCount(0);//Limpiar las filas existentes
+        for (Cliente c : controladorCliente.obtenerTodos())//Obtenemos los clientes almacenados en el controlador y recorremos
+        {
+            String apellidos = c.getApellido_pa() + " " + c.getApellido_ma();
+            //Agregamos los datos a la tabla
+            modelo.addRow(new Object[]{
+                c.getIdCliente(),
+                c.getTipoDoc(),
+                c.getNroDoc(),
+                c.getNombre(),
+                apellidos,
+                c.getTelefono()
             });
         }
     }
@@ -447,6 +472,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnBuscarCliente.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         btnBuscarCliente.setForeground(new java.awt.Color(255, 255, 255));
         btnBuscarCliente.setText("BUSCAR");
+        btnBuscarCliente.addActionListener(this::btnBuscarClienteActionPerformed);
         pnlBusquedaClientes.add(btnBuscarCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 10, 180, 35));
 
         jPanel3.add(pnlBusquedaClientes, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 72, 885, 50));
@@ -491,24 +517,28 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnNuevoCliente.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         btnNuevoCliente.setForeground(new java.awt.Color(255, 255, 255));
         btnNuevoCliente.setText("+ NUEVO");
+        btnNuevoCliente.addActionListener(this::btnNuevoClienteActionPerformed);
         jPanel3.add(btnNuevoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 320, 160, 40));
 
         btnEditarCliente.setBackground(new java.awt.Color(124, 58, 237));
         btnEditarCliente.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         btnEditarCliente.setForeground(new java.awt.Color(255, 255, 255));
         btnEditarCliente.setText("EDITAR");
+        btnEditarCliente.addActionListener(this::btnEditarClienteActionPerformed);
         jPanel3.add(btnEditarCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 320, 160, 40));
 
         btnEliminarCliente.setBackground(new java.awt.Color(220, 53, 69));
         btnEliminarCliente.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         btnEliminarCliente.setForeground(new java.awt.Color(255, 255, 255));
         btnEliminarCliente.setText("ELIMINAR");
+        btnEliminarCliente.addActionListener(this::btnEliminarClienteActionPerformed);
         jPanel3.add(btnEliminarCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 320, 160, 40));
 
         btnLimpiarCliente.setBackground(new java.awt.Color(100, 92, 120));
         btnLimpiarCliente.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         btnLimpiarCliente.setForeground(new java.awt.Color(255, 255, 255));
         btnLimpiarCliente.setText("LIMPIAR");
+        btnLimpiarCliente.addActionListener(this::btnLimpiarClienteActionPerformed);
         jPanel3.add(btnLimpiarCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 320, 160, 40));
 
         tabModulos.addTab("CLIENTES", jPanel3);
@@ -1193,6 +1223,204 @@ public class VistaPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "SELECCIONE UN PRODUCTO");
         }
     }//GEN-LAST:event_btnEliminarProductoActionPerformed
+
+    private void btnNuevoClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoClienteActionPerformed
+        // TODO add your handling code here:
+        String[] tiposDocumento = {"DNI", "CE"};//Creamos un arreglo que contiene las opciones disponibles
+        //MOSTRAMOS LAS OPCIONES
+        String tipoDoc = (String) JOptionPane.showInputDialog(this,"Seleccione el tipo de documento:",
+                "Tipo de documento",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                tiposDocumento,
+                tiposDocumento[0]
+        );
+        //verificamos si se cancelo la seleccion
+        if (tipoDoc == null)
+        {
+            return;
+        }
+        //solicitamos el numero de documento
+        String nroDoc = JOptionPane.showInputDialog(this, "Ingrese el numero de documento:");
+        //verificamos si se cancelo o esta vacio
+        if (nroDoc == null || nroDoc.trim().isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "EL DOCUMENTO ES OBLIGATORIO");
+            return;
+        }
+        //solicitamos los datos personales
+        String nombre = JOptionPane.showInputDialog(this, "Ingrese el nombre:");
+        String apellido_pa = JOptionPane.showInputDialog(this, "Ingrese el apellido paterno:");
+        String apellido_ma = JOptionPane.showInputDialog(this, "Ingrese el apellido materno:");
+        String telefono = JOptionPane.showInputDialog(this, "Ingrese el telefono:");
+        //verificamos que no se haya cancelado o dejado campos vacios
+        if (nombre == null || apellido_pa == null || apellido_ma == null || telefono == null
+                || nombre.trim().isEmpty() || apellido_pa.trim().isEmpty()
+                || apellido_ma.trim().isEmpty() || telefono.trim().isEmpty())
+        {
+            JOptionPane.showMessageDialog(this, "TODOS LOS CAMPOS SON OBLIGATORIOS");
+            return;
+        }
+        //creamos el nuevo cliente
+        Cliente cliente_nuevo = new Cliente(contadorCliente, tipoDoc, nroDoc.trim(),nombre.trim(), apellido_pa.trim(), apellido_ma.trim(), telefono.trim());
+        //intentamos registrar el cliente
+        if (controladorCliente.agregar(cliente_nuevo))
+        {
+            //incrementamos el contador
+            contadorCliente++;
+
+            //actualizamos la tabla
+            actualizarTablaClientes();
+
+            JOptionPane.showMessageDialog(this, "CLIENTE REGISTRADO CORRECTAMENTE");
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "EL DOCUMENTO YA ESTA REGISTRADO");
+        }
+    }//GEN-LAST:event_btnNuevoClienteActionPerformed
+
+    private void btnBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarClienteActionPerformed
+        //obtenemos el documento ingresado
+        String nroDoc = txtBuscarCliente.getText().trim();
+        //verificamos que no este vacio
+        if (nroDoc.isEmpty())
+        {
+            actualizarTablaClientes();
+            JOptionPane.showMessageDialog(this, "INGRESE UN DOCUMENTO PARA BUSCAR");
+            return;
+        }
+        //buscamos el cliente por su documento
+        Cliente cliente_buscar = controladorCliente.buscar(nroDoc);
+        //obtenemos el modelo de la tabla
+        javax.swing.table.DefaultTableModel modelo =(javax.swing.table.DefaultTableModel) tblClientes.getModel();
+
+        //limpiamos la tabla
+        modelo.setRowCount(0);
+
+        //verificamos si encontramos al cliente
+        if (cliente_buscar != null)
+        {
+            //unimos los apellidos
+            String apellidos = cliente_buscar.getApellido_pa() + " "+ cliente_buscar.getApellido_ma();
+            //agregamos el cliente encontrado
+            modelo.addRow(new Object[]{
+                cliente_buscar.getIdCliente(),
+                cliente_buscar.getTipoDoc(),
+                cliente_buscar.getNroDoc(),
+                cliente_buscar.getNombre(),
+                apellidos,
+                cliente_buscar.getTelefono()
+            });
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "CLIENTE NO ENCONTRADO");
+        }
+    }//GEN-LAST:event_btnBuscarClienteActionPerformed
+
+    private void btnEditarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarClienteActionPerformed
+        // TODO add your handling code here:
+        //obtenemos la fila seleccionada
+        int fila = tblClientes.getSelectedRow();
+        //verificamos que se haya seleccionado un cliente
+        if (fila != -1)
+        {
+            //obtenemos el ID del cliente
+            int idCliente = (int) tblClientes.getValueAt(fila, 0);
+            //buscamos al cliente
+            Cliente cliente_editar = controladorCliente.buscarPorId(idCliente);
+            //solicitamos el tipo de documento
+            String[] tiposDocumento = {"DNI", "CE"};
+
+            String tipoDoc = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Seleccione el tipo de documento:",
+                    "Tipo de documento",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    tiposDocumento,
+                    cliente_editar.getTipoDoc()
+            );
+            //verificamos si se cancelo
+            if (tipoDoc == null)
+            {
+                return;
+            }
+            //solicitamos los nuevos datos
+            String nroDoc = JOptionPane.showInputDialog(this, "Ingrese el nuevo documento:", cliente_editar.getNroDoc());
+            String nombre = JOptionPane.showInputDialog(this, "Ingrese el nuevo nombre:", cliente_editar.getNombre());
+            String apellido_pa = JOptionPane.showInputDialog(this, "Ingrese el nuevo apellido paterno:", cliente_editar.getApellido_pa());
+            String apellido_ma = JOptionPane.showInputDialog(this, "Ingrese el nuevo apellido materno:", cliente_editar.getApellido_ma());
+            String telefono = JOptionPane.showInputDialog(this, "Ingrese el nuevo telefono:", cliente_editar.getTelefono());
+            
+            //verificamos que no se haya cancelado o dejado campos vacios
+            if (nroDoc == null || nombre == null || apellido_pa == null || apellido_ma == null || telefono == null
+                    || nroDoc.trim().isEmpty() || nombre.trim().isEmpty()
+                    || apellido_pa.trim().isEmpty() || apellido_ma.trim().isEmpty()
+                    || telefono.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "TODOS LOS CAMPOS SON OBLIGATORIOS");
+                return;
+            }
+            //intentamos modificar el cliente
+            if (controladorCliente.editar(idCliente, tipoDoc, nroDoc.trim(),
+                    nombre.trim(), apellido_pa.trim(), apellido_ma.trim(), telefono.trim()))
+            {
+                //actualizamos la tabla
+                actualizarTablaClientes();
+
+                JOptionPane.showMessageDialog(this, "CLIENTE MODIFICADO CORRECTAMENTE");
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR EL CLIENTE: DOCUMENTO DUPLICADO");
+            }
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN CLIENTE");
+        }
+    }//GEN-LAST:event_btnEditarClienteActionPerformed
+
+    private void btnEliminarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarClienteActionPerformed
+        // TODO add your handling code here:
+        //obtenemos la fila seleccionada
+        int fila = tblClientes.getSelectedRow();
+
+        //verificamos que se haya seleccionado un cliente
+        if (fila != -1)
+        {
+            //obtenemos el ID del cliente
+            int idCliente = (int) tblClientes.getValueAt(fila, 0);
+
+            //intentamos eliminar al cliente
+            if (controladorCliente.eliminar(idCliente))
+            {
+                //actualizamos la tabla
+                actualizarTablaClientes();
+
+                JOptionPane.showMessageDialog(this, "CLIENTE ELIMINADO CORRECTAMENTE");
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "NO SE PUDO ELIMINAR EL CLIENTE");
+            }
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN CLIENTE");
+        }
+    }//GEN-LAST:event_btnEliminarClienteActionPerformed
+
+    private void btnLimpiarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarClienteActionPerformed
+        // TODO add your handling code here:
+        //limpiamos el campo de busqueda
+        txtBuscarCliente.setText("");
+
+        //actualizamos la tabla para mostrar todos los clientes
+        actualizarTablaClientes();
+    }//GEN-LAST:event_btnLimpiarClienteActionPerformed
 
     /**
      * @param args the command line arguments
