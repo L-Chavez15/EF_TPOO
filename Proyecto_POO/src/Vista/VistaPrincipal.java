@@ -38,6 +38,10 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private ControladorPersona controladorPersona;//aquí se guardan los empleados
     private ControladorVenta controladorVenta;
     private Venta ventaActual;
+    private Empleado empleadoSesion;//empleado que inició sesión (null si es el administrador)
+    
+    
+    
     
     private int contadorCategoria = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorProducto = 1;//Este contador permitirá asignar IDs consecutivos
@@ -164,6 +168,20 @@ public class VistaPrincipal extends javax.swing.JFrame {
         {
             cboProductoVenta.addItem(p.getIdProducto() + " - " + p.getNombre() + " - " + p.getTalla() + " - " + p.getColor() + " - STOCK: " + p.getStock());
         }
+        
+        if (empleadoSesion != null)//si entró un empleado, se selecciona él mismo y no se puede cambiar
+        {
+            cboEmpleadoVenta.setSelectedItem(empleadoSesion.getNroDoc() + " - " + empleadoSesion.getNombre() + " " + empleadoSesion.getApellido_pa());
+            cboEmpleadoVenta.setEnabled(false);
+        }
+        else
+        {
+            cboEmpleadoVenta.setEnabled(true);
+        }
+        
+        
+        
+        
     }
     
     private void actualizarTablaDetalleVenta()
@@ -178,12 +196,49 @@ public class VistaPrincipal extends javax.swing.JFrame {
         lblMontoTotalVenta.setText(String.format("S/ %.2f", ventaActual.calcularTotal()));//muestra el total
     }
 
-    //TEMPORAL: empleado de prueba. Borrar este método y su llamada en el constructor
+    //TEMPORAL: empleado de prueba
     //cuando exista el registro de empleados o el login.
-    private void cargarDatosPruebaVentas()
+        private void cargarDatosPruebaVentas()
     {
-        controladorPersona.agregar(new Empleado("admin", "admin123", 1500, "Ana", "Torres", "Vega", "DNI", "87654321", "998877665"));
+        controladorPersona.agregar(new Empleado("atorres", "12345678", 1500, "Ana", "Torres", "Vega", "DNI", "87654321", "998877665"));
     }
+        
+        //el Login usa este método para validar a los empleados
+    public ControladorPersona getControladorPersona()
+    {
+        return controladorPersona;
+    }
+    //prepara la ventana según quién inició sesión
+    public void iniciarSesion(Empleado empleado)
+    {
+        empleadoSesion = empleado;
+
+        //primero habilita todas las pestañas
+        for (int i = 0; i < tabModulos.getTabCount(); i++)
+        {
+            tabModulos.setEnabledAt(i, true);
+        }
+
+        if (empleado == null)//entró el administrador
+        {
+            jLabel2.setText("Administrador");
+            tabModulos.setSelectedComponent(pnlProductos);
+        }
+        else//entró un empleado: solo CLIENTES y VENTAS
+        {
+            jLabel2.setText(empleado.getNombre() + " " + empleado.getApellido_pa());
+            tabModulos.setEnabledAt(tabModulos.indexOfComponent(pnlProductos), false);
+            tabModulos.setEnabledAt(tabModulos.indexOfComponent(pnlCategorias), false);
+            tabModulos.setEnabledAt(tabModulos.indexOfComponent(pnlCompras), false);//pestaña HISTORIAL
+            tabModulos.setSelectedComponent(pnlVentas);
+        }
+
+        iniciarNuevaVenta();//empieza con una venta vacía
+        cargarCombosVenta();
+    }    
+        
+        
+     
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -1581,7 +1636,10 @@ public class VistaPrincipal extends javax.swing.JFrame {
         // TODO add your handling code here:
          iniciarNuevaVenta();//deja la venta vacía
         cboClienteVenta.setSelectedIndex(0);
-        cboEmpleadoVenta.setSelectedIndex(0);
+        if (empleadoSesion == null)//solo el administrador elige empleado
+        {
+            cboEmpleadoVenta.setSelectedIndex(0);
+        }
         cboProductoVenta.setSelectedIndex(0);
     }//GEN-LAST:event_btnLimpiarVentaActionPerformed
 
