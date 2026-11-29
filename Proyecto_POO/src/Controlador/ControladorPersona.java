@@ -5,6 +5,7 @@
 package Controlador;
 
 import Modelo.Persona;
+import Modelo.Empleado;
 import java.util.ArrayList;
 
 /**
@@ -48,6 +49,23 @@ public class ControladorPersona
         }
         return null;
     }
+    public Empleado validarEmpleado(String usuario, String contrasena)
+    {
+        for (Persona p : lista_personas)//recorre todas las personas registradas
+        {
+            if (p instanceof Empleado)//solo revisa a los empleados
+            {
+                Empleado e = (Empleado) p;
+
+                if (e.getUsuario().equals(usuario) && e.getContrasena().equals(contrasena))
+                {
+                    return e;//usuario y contraseña correctos
+                }
+            }
+        }
+        return null;//no se encontró
+    }
+
 
     // Se utiliza para mostrar los registros en las tablas de la vista.
     public ArrayList<Persona> obtenerTodos()

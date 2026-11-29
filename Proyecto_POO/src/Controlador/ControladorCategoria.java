@@ -19,11 +19,11 @@ public class ControladorCategoria
     {
         if (categoria_nueva != null)
         {
-            String nombreCategoria = categoria_nueva.getNombreCategoria();// obtenemos en nombre que queremos registrar y la guaradamos 
+            String nombreCategoria = categoria_nueva.getNombreCategoria();
 
             if (nombreCategoria != null && !nombreCategoria.trim().isEmpty())
             {
-                nombreCategoria = nombreCategoria.trim();//Limpiamos los espacios sobrantes
+                nombreCategoria = nombreCategoria.trim();
 
                 categoria_nueva.setNombreCategoria(nombreCategoria);
 
@@ -54,7 +54,7 @@ public class ControladorCategoria
     {
         if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
         {
-            nombreNuevo = nombreNuevo.trim();//el nombre modificado se almacena sin espacios al inicio ni al final
+            nombreNuevo = nombreNuevo.trim();
 
             Categoria categoria_editar = null;
 
@@ -72,7 +72,7 @@ public class ControladorCategoria
                 {
                     if (!c.getIdCategoria().equals(idCategoria))
                     {
-                        if (c.getNombreCategoria().trim().equalsIgnoreCase(nombreNuevo))//evita duplicados
+                        if (c.getNombreCategoria().trim().equalsIgnoreCase(nombreNuevo))
                         {
                             System.out.println("ERROR: CATEGORIA YA REGISTRADA");
                             return false;
@@ -103,13 +103,13 @@ public class ControladorCategoria
     }
     public Categoria buscar(String nombre)
     {
-        if (nombre != null && !nombre.trim().isEmpty())
+         if (nombre != null && !nombre.trim().isEmpty())
         {
             nombre = nombre.trim();
 
             for (Categoria c : lista_categorias)
             {
-                if (c.getNombreCategoria().trim().equalsIgnoreCase(nombre))//compara los nombres
+                if (c.getNombreCategoria().trim().equalsIgnoreCase(nombre))//compara nombers
                 {
                     return c;
                 }

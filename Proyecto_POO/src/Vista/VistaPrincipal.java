@@ -38,6 +38,10 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private ControladorPersona controladorPersona;//aquí se guardan los empleados
     private ControladorVenta controladorVenta;
     private Venta ventaActual;
+    private Empleado empleadoSesion;//empleado que inició sesión (null si es el administrador)
+    
+    
+    
     
     private int contadorCategoria = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorProducto = 1;//Este contador permitirá asignar IDs consecutivos
@@ -61,15 +65,9 @@ public class VistaPrincipal extends javax.swing.JFrame {
         cargarDatosPruebaVentas();//TEMPORAL: borrar cuando exista el registro de empleados
         iniciarNuevaVenta();
         cargarCombosVenta();
-        
-        tabModulos.addChangeListener(e -> 
-        {
-            if (tabModulos.getSelectedComponent() == pnlVentas) 
-            {
-            cargarCombosVenta();
-            }
-        });
-        
+        actualizarTablaCategorias();//limpia las filas vacías de las tablas
+        actualizarTablaProductos();
+        actualizarTablaClientes();    
     }
     private void actualizarTablaCategorias()
     {
@@ -164,6 +162,20 @@ public class VistaPrincipal extends javax.swing.JFrame {
         {
             cboProductoVenta.addItem(p.getIdProducto() + " - " + p.getNombre() + " - " + p.getTalla() + " - " + p.getColor() + " - STOCK: " + p.getStock());
         }
+        
+        if (empleadoSesion != null)//si entró un empleado, se selecciona él mismo y no se puede cambiar
+        {
+            cboEmpleadoVenta.setSelectedItem(empleadoSesion.getNroDoc() + " - " + empleadoSesion.getNombre() + " " + empleadoSesion.getApellido_pa());
+            cboEmpleadoVenta.setEnabled(false);
+        }
+        else
+        {
+            cboEmpleadoVenta.setEnabled(true);
+        }
+        
+        
+        
+        
     }
     
     private void actualizarTablaDetalleVenta()
@@ -178,12 +190,49 @@ public class VistaPrincipal extends javax.swing.JFrame {
         lblMontoTotalVenta.setText(String.format("S/ %.2f", ventaActual.calcularTotal()));//muestra el total
     }
 
-    //TEMPORAL: empleado de prueba. Borrar este método y su llamada en el constructor
+    //TEMPORAL: empleado de prueba
     //cuando exista el registro de empleados o el login.
-    private void cargarDatosPruebaVentas()
+        private void cargarDatosPruebaVentas()
     {
-        controladorPersona.agregar(new Empleado("admin", "admin123", 1500, "Ana", "Torres", "Vega", "DNI", "87654321", "998877665"));
+        controladorPersona.agregar(new Empleado("atorres", "12345678", 1500, "Ana", "Torres", "Vega", "DNI", "87654321", "998877665"));
     }
+        
+        //el Login usa este método para validar a los empleados
+    public ControladorPersona getControladorPersona()
+    {
+        return controladorPersona;
+    }
+    //prepara la ventana según quién inició sesión
+    public void iniciarSesion(Empleado empleado)
+    {
+        empleadoSesion = empleado;
+
+        //primero habilita todas las pestañas
+        for (int i = 0; i < tabModulos.getTabCount(); i++)
+        {
+            tabModulos.setEnabledAt(i, true);
+        }
+
+        if (empleado == null)//entró el administrador
+        {
+            jLabel2.setText("Administrador");
+            tabModulos.setSelectedComponent(pnlProductos);
+        }
+        else//entró un empleado: solo CLIENTES y VENTAS
+        {
+            jLabel2.setText(empleado.getNombre() + " " + empleado.getApellido_pa());
+            tabModulos.setEnabledAt(tabModulos.indexOfComponent(pnlProductos), false);
+            tabModulos.setEnabledAt(tabModulos.indexOfComponent(pnlCategorias), false);
+            tabModulos.setEnabledAt(tabModulos.indexOfComponent(pnlCompras), false);//pestaña HISTORIAL
+            tabModulos.setSelectedComponent(pnlVentas);
+        }
+
+        iniciarNuevaVenta();//empieza con una venta vacía
+        cargarCombosVenta();
+    }    
+        
+        
+     
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -198,6 +247,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         lblTitulo = new javax.swing.JLabel();
         lblSubtitulo = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        btnCerrarSesion = new javax.swing.JButton();
         pnlContenido = new javax.swing.JPanel();
         tabModulos = new javax.swing.JTabbedPane();
         pnlProductos = new javax.swing.JPanel();
@@ -209,7 +259,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnNuevoProducto = new javax.swing.JButton();
         btnEditarProducto = new javax.swing.JButton();
         btnEliminarProducto = new javax.swing.JButton();
-        btnCerrarSesion = new javax.swing.JButton();
         pnlCategorias = new javax.swing.JPanel();
         lblTituloCategorias = new javax.swing.JLabel();
         lblSubtituloCategorias = new javax.swing.JLabel();
@@ -290,7 +339,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         setTitle("Tienda de Ropa - Panel Principal");
         setBackground(new java.awt.Color(243, 240, 248));
         setMinimumSize(new java.awt.Dimension(1015, 580));
-        setPreferredSize(new java.awt.Dimension(1015, 580));
         setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -317,7 +365,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         jLabel2.setText("Administrador");
         pnlEncabezado.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(820, 20, 150, 45));
 
-        getContentPane().add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 85));
+        btnCerrarSesion.setBackground(new java.awt.Color(220, 53, 69));
+        btnCerrarSesion.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        btnCerrarSesion.setForeground(new java.awt.Color(255, 255, 255));
+        btnCerrarSesion.setText("CERRAR SESIÓN");
+        btnCerrarSesion.addActionListener(this::btnCerrarSesionActionPerformed);
+        pnlEncabezado.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 20, 160, 40));
+
+        getContentPane().add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 90));
 
         pnlContenido.setBackground(new java.awt.Color(255, 255, 255));
         pnlContenido.setForeground(new java.awt.Color(255, 255, 255));
@@ -416,12 +471,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnEliminarProducto.setText("Eliminar");
         btnEliminarProducto.addActionListener(this::btnEliminarProductoActionPerformed);
         jPanel1.add(btnEliminarProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 10, 160, 40));
-
-        btnCerrarSesion.setBackground(new java.awt.Color(220, 53, 69));
-        btnCerrarSesion.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        btnCerrarSesion.setForeground(new java.awt.Color(255, 255, 255));
-        btnCerrarSesion.setText("CERRAR SESIÓN");
-        jPanel1.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 10, 160, 40));
 
         pnlProductos.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 300, 910, 65));
 
@@ -947,97 +996,42 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private void btnEditarProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarProductoActionPerformed
         // TODO add your handling code here:
         //obtenemos la fila seleccionada
-        int fila = tblProductos.getSelectedRow();
-        //verificamos que se haya seleccionado un producto
+        int fila = tblCategorias.getSelectedRow();
         if (fila != -1)
         {
-            //obtenemos el ID y buscamos el producto
-            Integer idProducto = (Integer) tblProductos.getValueAt(fila, 0);
-            Producto producto_editar = controladorProducto.buscar(idProducto);
+            Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
+            Categoria categoria_editar = controladorCategoria.buscarPorId(idCategoria);
 
-            //solicitamos los nuevos datos
-            String nombreNuevo = JOptionPane.showInputDialog(this, "Ingrese el nuevo nombre:", producto_editar.getNombre());
-            String tallaNueva = JOptionPane.showInputDialog(this, "Ingrese la nueva talla:", producto_editar.getTalla());
-            String colorNuevo = JOptionPane.showInputDialog(this, "Ingrese el nuevo color:", producto_editar.getColor());
-            String precioTexto = JOptionPane.showInputDialog(this, "Ingrese el nuevo precio:", producto_editar.getPrecio());
-            String stockTexto = JOptionPane.showInputDialog(this, "Ingrese el nuevo stock:", producto_editar.getStock());
+            String nombreNuevo = JOptionPane.showInputDialog(this,"Ingrese el nuevo nombre:",categoria_editar.getNombreCategoria());
 
-            //verificamos que no se haya cancelado o dejado campos vacios
-            if (nombreNuevo == null || tallaNueva == null || colorNuevo == null || precioTexto == null || stockTexto == null
-                    || nombreNuevo.trim().isEmpty() || tallaNueva.trim().isEmpty() || colorNuevo.trim().isEmpty()
-                    || precioTexto.trim().isEmpty() || stockTexto.trim().isEmpty())
+            if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
             {
-                JOptionPane.showMessageDialog(this, "TODOS LOS CAMPOS SON OBLIGATORIOS");
-                return;
-            }
-            //convertimos el precio y stock ingresados
-            double precioNuevo;
-            Integer stockNuevo;
-            try
-            {
-                precioNuevo = Double.parseDouble(precioTexto.trim());
-                stockNuevo = Integer.parseInt(stockTexto.trim());
-            }
-            catch (NumberFormatException e)
-            {
-                JOptionPane.showMessageDialog(this, "EL PRECIO Y STOCK DEBEN SER NUMERICOS");
-                return;
-            }
-            //obtenemos los registros existentes
-            java.util.ArrayList<Categoria> listaCategorias = controladorCategoria.obtenerTodos();
+                //Limpiamos los espacios al inicio y al final
+                nombreNuevo = nombreNuevo.trim();
 
-            //verificamos que contenga registros
-            if (listaCategorias.isEmpty())
-            {
-                JOptionPane.showMessageDialog(this, "PRIMERO DEBE REGISTRAR UNA CATEGORIA");
-                return;
-            }
+                String descripcionNueva = JOptionPane.showInputDialog(this,"Ingrese la nueva descripcion:",categoria_editar.getDescripcion());
 
-            //guarda los nombres de las categorías registradas
-            String[] nombresCategorias = new String[listaCategorias.size()];
-
-            for (int i = 0; i < listaCategorias.size(); i++)
-            {
-                nombresCategorias[i] = listaCategorias.get(i).getNombreCategoria();
-            }
-
-            //mostramos las categorías para que el usuario seleccione una
-            String categoriaSeleccionada = (String) JOptionPane.showInputDialog(
-                    this,
-                    "Seleccione la nueva categoría:",
-                    "Categoría",
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    nombresCategorias,
-                    producto_editar.getCategoria().getNombreCategoria()
-            );
-
-            //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con la edición
-            if (categoriaSeleccionada == null)
-            {
-                return;
-            }
-
-            //buscamos la categoría seleccionada
-            Categoria categoriaNueva = controladorCategoria.buscar(categoriaSeleccionada);
-
-            //intentamos modificar el producto
-            if (controladorProducto.editar(idProducto, nombreNuevo.trim(), tallaNueva.trim(),
-                    colorNuevo.trim(), precioNuevo, stockNuevo, categoriaNueva))
-            {
-                //actualizamos la tabla de productos
-                actualizarTablaProductos();
-
-                JOptionPane.showMessageDialog(this, "PRODUCTO MODIFICADO CORRECTAMENTE");
+                if (descripcionNueva != null)
+                {
+                    if (controladorCategoria.editar(idCategoria, nombreNuevo, descripcionNueva))
+                    {
+                        actualizarTablaCategorias();
+                        JOptionPane.showMessageDialog(this, "CATEGORIA MODIFICADA CORRECTAMENTE");
+                    }
+                    else
+                    {
+                        JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR LA CATEGORIA");
+                    }
+                }
             }
             else
             {
-                JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR EL PRODUCTO");
+                JOptionPane.showMessageDialog(this, "EL NOMBRE NO PUEDE ESTAR VACIO");
             }
         }
         else
         {
-            JOptionPane.showMessageDialog(this, "SELECCIONE UN PRODUCTO");
+            JOptionPane.showMessageDialog(this, "SELECCIONE UNA CATEGORIA");
         }
     }//GEN-LAST:event_btnEditarProductoActionPerformed
 
@@ -1149,144 +1143,33 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
     private void btnNuevoProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoProductoActionPerformed
         //solicitamos el nombre del producto
-        String nombre = JOptionPane.showInputDialog(this, "Ingrese el nombre del producto:");
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (nombre == null)
+        String nombre = JOptionPane.showInputDialog(this, "Ingrese el nombre de la categoria:");
+        if (nombre != null && !nombre.trim().isEmpty())
         {
-            return;
-        }
-        //eliminamos los espacios al inicio y al final
-        nombre = nombre.trim();
+            //Limpiamos los espacios al inicio y al final
+            nombre = nombre.trim();
 
-        //solicitamos la talla del producto
-        String talla = JOptionPane.showInputDialog(this, "Ingrese la talla del producto:");
+            String descripcion = JOptionPane.showInputDialog(this, "Ingrese la descripcion:");
 
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (talla == null)
-        {
-            return;
-        }
-        //eliminamos los espacios al inicio y al final
-        talla = talla.trim();
-        //solicitamos el color del producto
-        String color = JOptionPane.showInputDialog(this, "Ingrese el color del producto:");
+            if (descripcion != null)
+            {
+                Categoria categoria_nueva = new Categoria(contadorCategoria,nombre,descripcion);
 
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (color == null)
-        {
-            return;
-        }
-        //eliminamos los espacios al inicio y al final
-        color = color.trim();
-
-        //verificamos si existe un producto con la misma combinación de nombre, talla y color
-        if (controladorProducto.existeProducto(nombre, talla, color))
-        {
-            JOptionPane.showMessageDialog(this, "EL PRODUCTO YA SE ENCUENTRA REGISTRADO");
-            return;
-        }
-
-
-        //solicitamos el precio del producto
-        String precioTexto = JOptionPane.showInputDialog(this, "Ingrese el precio del producto:");
-
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (precioTexto == null)
-        {
-            return;
-        }
-
-        //eliminamos los espacios al inicio y al final
-        precioTexto = precioTexto.trim();
-
-        //convertimos el precio ingresado a double
-        double precio;
-
-        try
-        {
-            precio = Double.parseDouble(precioTexto);
-        }
-        catch (NumberFormatException e)
-        {
-            JOptionPane.showMessageDialog(this, "EL PRECIO DEBE SER NUMERICO");
-            return;
-        }
-
-        //solicitamos el stock del producto
-        String stockTexto = JOptionPane.showInputDialog(this, "Ingrese el stock del producto:");
-
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (stockTexto == null)
-        {
-            return;
-        }
-
-        //eliminamos los espacios al inicio y al final
-        stockTexto = stockTexto.trim();
-
-        //convertimos el stock ingresado a entero
-        int stock;
-
-        try
-        {
-            stock = Integer.parseInt(stockTexto);
-        }
-        catch (NumberFormatException e)
-        {
-            JOptionPane.showMessageDialog(this, "EL STOCK DEBE SER UN NUMERO ENTERO");
-            return;
-        }
-
-
-        //obtenemos los registros existentes
-        java.util.ArrayList<Categoria> listaCategorias = controladorCategoria.obtenerTodos();
-
-        //verificamos que contenga registros
-        if (listaCategorias.isEmpty())
-        {
-            JOptionPane.showMessageDialog(this, "PRIMERO DEBE REGISTRAR UNA CATEGORIA");
-            return;
-        }
-        //guarda los nombres de las categorías registradas
-        String[] nombresCategorias = new String[listaCategorias.size()];
-
-        for (int i = 0; i < listaCategorias.size(); i++)
-        {
-            nombresCategorias[i] = listaCategorias.get(i).getNombreCategoria();
-        }
-        //mostramos las categorías para que el usuario seleccione una
-        String categoriaSeleccionada = (String) JOptionPane.showInputDialog(
-                this,
-                "Seleccione la categoría del producto:",
-                "Categoría",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                nombresCategorias,
-                nombresCategorias[0]
-        );
-        //Si el usuario presiona Cancelar o cierra la ventana, no continuamos con el registro
-        if (categoriaSeleccionada == null)
-        {
-            return;
-        }
-        //buscamos la categoría seleccionada
-        Categoria categoria = controladorCategoria.buscar(categoriaSeleccionada);
-
-        //creamos el objeto Producto
-        Producto nuevoProducto = new Producto(contadorProducto,nombre,talla,color,precio,stock,categoria);
-        //verificamos los datos del producto utilizando sus métodos
-        if (controladorProducto.agregar(nuevoProducto))
-        {
-            //aumentamos el contador de productos
-            contadorProducto++;
-            //actualizamos la tabla de productos
-            actualizarTablaProductos();
-
-            JOptionPane.showMessageDialog(this, "PRODUCTO REGISTRADO CORRECTAMENTE");
+                if (controladorCategoria.agregar(categoria_nueva))
+                {
+                    contadorCategoria++;
+                    actualizarTablaCategorias();
+                    JOptionPane.showMessageDialog(this, "CATEGORIA REGISTRADA CORRECTAMENTE");
+                }
+                else
+                {
+                    JOptionPane.showMessageDialog(this, "LA CATEGORIA YA EXISTE");
+                }
+            }
         }
         else
         {
-            JOptionPane.showMessageDialog(this, "NO SE PUDO REGISTRAR EL PRODUCTO");
+            JOptionPane.showMessageDialog(this, "DEBE INGRESAR UN NOMBRE");
         }
     }//GEN-LAST:event_btnNuevoProductoActionPerformed
 
@@ -1585,7 +1468,10 @@ public class VistaPrincipal extends javax.swing.JFrame {
         // TODO add your handling code here:
          iniciarNuevaVenta();//deja la venta vacía
         cboClienteVenta.setSelectedIndex(0);
-        cboEmpleadoVenta.setSelectedIndex(0);
+        if (empleadoSesion == null)//solo el administrador elige empleado
+        {
+            cboEmpleadoVenta.setSelectedIndex(0);
+        }
         cboProductoVenta.setSelectedIndex(0);
     }//GEN-LAST:event_btnLimpiarVentaActionPerformed
 
@@ -1650,6 +1536,17 @@ public class VistaPrincipal extends javax.swing.JFrame {
             cargarCombosVenta();//recarga clientes, empleados y productos en los combos
         }
     }//GEN-LAST:event_tabModulosStateChanged
+
+    private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
+        
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿DESEA CERRAR SESION?", "CERRAR SESION", JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION)
+        {
+            this.setVisible(false);//oculta la ventana (no la cierra, así no se pierden los datos)
+            new Login_(this).setVisible(true);//vuelve al login con la misma ventana principal
+        }
+    }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     /**
      * @param args the command line arguments
