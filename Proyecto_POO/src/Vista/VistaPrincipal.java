@@ -65,15 +65,9 @@ public class VistaPrincipal extends javax.swing.JFrame {
         cargarDatosPruebaVentas();//TEMPORAL: borrar cuando exista el registro de empleados
         iniciarNuevaVenta();
         cargarCombosVenta();
-        
-        tabModulos.addChangeListener(e -> 
-        {
-            if (tabModulos.getSelectedComponent() == pnlVentas) 
-            {
-            cargarCombosVenta();
-            }
-        });
-        
+        actualizarTablaCategorias();//limpia las filas vacías de las tablas
+        actualizarTablaProductos();
+        actualizarTablaClientes();    
     }
     private void actualizarTablaCategorias()
     {
@@ -253,6 +247,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         lblTitulo = new javax.swing.JLabel();
         lblSubtitulo = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        btnCerrarSesion = new javax.swing.JButton();
         pnlContenido = new javax.swing.JPanel();
         tabModulos = new javax.swing.JTabbedPane();
         pnlProductos = new javax.swing.JPanel();
@@ -264,7 +259,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnNuevoProducto = new javax.swing.JButton();
         btnEditarProducto = new javax.swing.JButton();
         btnEliminarProducto = new javax.swing.JButton();
-        btnCerrarSesion = new javax.swing.JButton();
         pnlCategorias = new javax.swing.JPanel();
         lblTituloCategorias = new javax.swing.JLabel();
         lblSubtituloCategorias = new javax.swing.JLabel();
@@ -345,7 +339,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         setTitle("Tienda de Ropa - Panel Principal");
         setBackground(new java.awt.Color(243, 240, 248));
         setMinimumSize(new java.awt.Dimension(1015, 580));
-        setPreferredSize(new java.awt.Dimension(1015, 580));
         setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -372,7 +365,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
         jLabel2.setText("Administrador");
         pnlEncabezado.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(820, 20, 150, 45));
 
-        getContentPane().add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 85));
+        btnCerrarSesion.setBackground(new java.awt.Color(220, 53, 69));
+        btnCerrarSesion.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        btnCerrarSesion.setForeground(new java.awt.Color(255, 255, 255));
+        btnCerrarSesion.setText("CERRAR SESIÓN");
+        btnCerrarSesion.addActionListener(this::btnCerrarSesionActionPerformed);
+        pnlEncabezado.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 20, 160, 40));
+
+        getContentPane().add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 90));
 
         pnlContenido.setBackground(new java.awt.Color(255, 255, 255));
         pnlContenido.setForeground(new java.awt.Color(255, 255, 255));
@@ -471,12 +471,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         btnEliminarProducto.setText("Eliminar");
         btnEliminarProducto.addActionListener(this::btnEliminarProductoActionPerformed);
         jPanel1.add(btnEliminarProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 10, 160, 40));
-
-        btnCerrarSesion.setBackground(new java.awt.Color(220, 53, 69));
-        btnCerrarSesion.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        btnCerrarSesion.setForeground(new java.awt.Color(255, 255, 255));
-        btnCerrarSesion.setText("CERRAR SESIÓN");
-        jPanel1.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 10, 160, 40));
 
         pnlProductos.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 300, 910, 65));
 
@@ -1704,6 +1698,17 @@ public class VistaPrincipal extends javax.swing.JFrame {
             cargarCombosVenta();//recarga clientes, empleados y productos en los combos
         }
     }//GEN-LAST:event_tabModulosStateChanged
+
+    private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
+        
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿DESEA CERRAR SESION?", "CERRAR SESION", JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION)
+        {
+            this.setVisible(false);//oculta la ventana (no la cierra, así no se pierden los datos)
+            new Login_(this).setVisible(true);//vuelve al login con la misma ventana principal
+        }
+    }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     /**
      * @param args the command line arguments
