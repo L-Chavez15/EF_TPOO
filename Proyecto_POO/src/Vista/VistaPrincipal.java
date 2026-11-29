@@ -8,10 +8,12 @@ import Controlador.ControladorCategoria;
 import Controlador.ControladorProducto;
 import Controlador.ControladorCliente;
 import Controlador.ControladorPersona;
+import Controlador.ControladorVenta;
 import Modelo.Cliente;
 import Modelo.Categoria;
 import Modelo.DetalleVenta;
 import Modelo.Empleado;
+import Modelo.FormaPago;
 import Modelo.Persona;
 import Modelo.Producto;
 import Modelo.Venta;
@@ -33,9 +35,14 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private ControladorProducto controladorProducto;
     private ControladorCliente controladorCliente;
     
+    private ControladorPersona controladorPersona;//aquí se guardan los empleados
+    private ControladorVenta controladorVenta;
+    private Venta ventaActual;
+    
     private int contadorCategoria = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorProducto = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorCliente = 1;
+    private int contadorVenta = 1;//Este contador permitirá asignar IDs consecutivos
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VistaPrincipal.class.getName());
 
@@ -49,6 +56,12 @@ public class VistaPrincipal extends javax.swing.JFrame {
         controladorCategoria = new ControladorCategoria();
         controladorProducto = new ControladorProducto();
         controladorCliente = new ControladorCliente();
+        controladorPersona = new ControladorPersona();
+        controladorVenta = new ControladorVenta();
+        cargarDatosPruebaVentas();//TEMPORAL: borrar cuando exista el registro de empleados
+        iniciarNuevaVenta();
+        cargarCombosVenta();
+        
     }
     private void actualizarTablaCategorias()
     {
@@ -108,8 +121,60 @@ public class VistaPrincipal extends javax.swing.JFrame {
         }
     }
     
-    
-    
+    private void iniciarNuevaVenta()
+    {
+        ventaActual = new Venta(contadorVenta, LocalDate.now(), 0, null, null, null, new ArrayList<>());//crea una venta vacía
+        txtFechaVenta.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));//muestra la fecha de hoy
+        txtCantidadVenta.setText("");//limpia la cantidad
+        actualizarTablaDetalleVenta();//limpia la tabla del detalle
+    }
+    private void cargarCombosVenta()
+    {
+        cboClienteVenta.removeAllItems();//limpia los combos
+        cboEmpleadoVenta.removeAllItems();
+        cboProductoVenta.removeAllItems();
+
+        cboClienteVenta.addItem("-- Seleccione --");
+        cboEmpleadoVenta.addItem("-- Seleccione --");
+        cboProductoVenta.addItem("-- Seleccione --");
+
+        //for recorrerá cada cliente registrado
+        for (Cliente c : controladorCliente.obtenerTodos())
+        {
+            cboClienteVenta.addItem(c.getNroDoc() + " - " + c.getNombre() + " " + c.getApellido_pa());
+        }
+        //for recorrerá cada persona registrada y solo agrega a los empleados
+        for (Persona p : controladorPersona.obtenerTodos())
+        {
+            if (p instanceof Empleado)
+            {
+                cboEmpleadoVenta.addItem(p.getNroDoc() + " - " + p.getNombre() + " " + p.getApellido_pa());
+            }
+        }
+        //for recorrerá cada producto registrado
+        for (Producto p : controladorProducto.obtenerTodos())
+        {
+            cboProductoVenta.addItem(p.getIdProducto() + " - " + p.getNombre() + " - " + p.getTalla() + " - " + p.getColor() + " - STOCK: " + p.getStock());
+        }
+    }
+    private void actualizarTablaDetalleVenta()
+    {
+        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblDetalleVenta.getModel();
+        modelo.setRowCount(0);//limpia la tabla.
+        //for recorrerá cada producto agregado a la venta
+        for (DetalleVenta dv : ventaActual.getLista_detalleVenta())
+        {
+            modelo.addRow(new Object[]{dv.getProducto().getIdProducto(),dv.getProducto().getNombre(),dv.getProducto().getTalla(),dv.getProducto().getColor(),dv.getPrecio(),dv.getCantidad(),dv.getTotal()});//agrega sus datos a la tabla.
+        }
+        lblMontoTotalVenta.setText(String.format("S/ %.2f", ventaActual.calcularTotal()));//muestra el total
+    }
+
+    //TEMPORAL: empleado de prueba. Borrar este método y su llamada en el constructor
+    //cuando exista el registro de empleados o el login.
+    private void cargarDatosPruebaVentas()
+    {
+        controladorPersona.agregar(new Empleado("admin", "admin123", 1500, "Ana", "Torres", "Vega", "DNI", "87654321", "998877665"));
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -977,6 +1042,8 @@ public class VistaPrincipal extends javax.swing.JFrame {
         String nombre = JOptionPane.showInputDialog(this, "Ingrese el nombre de la categoria:");
         if (nombre != null && !nombre.trim().isEmpty())
         {
+            //Limpiamos los espacios al inicio y al final
+            nombre = nombre.trim();
             String descripcion = JOptionPane.showInputDialog(this, "Ingrese la descripcion:");
             if (descripcion != null)
             {
@@ -1439,21 +1506,126 @@ public class VistaPrincipal extends javax.swing.JFrame {
 
     private void btnAgregarProductoVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarProductoVentaActionPerformed
         // TODO add your handling code here:
-        
+        if (cboProductoVenta.getSelectedIndex() > 0)//verifica que se haya elegido un producto
+        {
+            String cantidad_texto = txtCantidadVenta.getText().trim();//obtenemos la cantidad escrita
+
+            if (cantidad_texto.matches("[0-9]{1,5}") && Integer.parseInt(cantidad_texto) > 0)//solo números y mayor a 0
+            {
+                int cantidad = Integer.parseInt(cantidad_texto);
+                int idProducto = Integer.parseInt(cboProductoVenta.getSelectedItem().toString().split(" - ")[0]);//el id es lo primero del texto del combo
+                Producto producto = controladorProducto.buscar(idProducto);//buscamos el producto en el controlador
+
+                boolean ya_agregado = false;
+                for (DetalleVenta dv : ventaActual.getLista_detalleVenta())//revisa si el producto ya está en el detalle
+                {
+                    if (dv.getProducto().getIdProducto().equals(producto.getIdProducto()))
+                    {
+                        ya_agregado = true;
+                    }
+                }
+
+                if (ya_agregado)
+                {
+                    JOptionPane.showMessageDialog(this, "EL PRODUCTO YA ESTA EN EL DETALLE. QUITELO SI DESEA CAMBIAR LA CANTIDAD");
+                }
+                else if (cantidad > producto.getStock())
+                {
+                    JOptionPane.showMessageDialog(this, "STOCK INSUFICIENTE. DISPONIBLE: " + producto.getStock());
+                }
+                else
+                {
+                    DetalleVenta detalle_nuevo = new DetalleVenta(cantidad, producto.getPrecio(), producto);//el precio se toma del producto
+                    ventaActual.agregarDetalle(detalle_nuevo);//agrega el producto a la venta
+                    txtCantidadVenta.setText("");
+                    actualizarTablaDetalleVenta();
+                }
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "INGRESE UNA CANTIDAD VALIDA");
+            }
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN PRODUCTO");
+        }
     }//GEN-LAST:event_btnAgregarProductoVentaActionPerformed
 
     private void btnQuitarProductoVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarProductoVentaActionPerformed
         // TODO add your handling code here:
+        int fila = tblDetalleVenta.getSelectedRow();//obtiene la fila seleccionada.
+        if (fila != -1)
+        {
+            ventaActual.getLista_detalleVenta().remove(fila);//quita el producto de la venta
+            actualizarTablaDetalleVenta();//actualiza la tabla y el total
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN PRODUCTO DEL DETALLE");
+        }
         
     }//GEN-LAST:event_btnQuitarProductoVentaActionPerformed
 
     private void btnLimpiarVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarVentaActionPerformed
         // TODO add your handling code here:
-        
+         iniciarNuevaVenta();//deja la venta vacía
+        cboClienteVenta.setSelectedIndex(0);
+        cboEmpleadoVenta.setSelectedIndex(0);
+        cboProductoVenta.setSelectedIndex(0);
     }//GEN-LAST:event_btnLimpiarVentaActionPerformed
 
     private void btnRegistrarVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarVentaActionPerformed
         // TODO add your handling code here:
+        if (cboClienteVenta.getSelectedIndex() > 0 && cboEmpleadoVenta.getSelectedIndex() > 0)//verifica cliente y empleado
+        {
+            if (!ventaActual.getLista_detalleVenta().isEmpty())//verifica que haya productos
+            {
+                String[] metodos = {"Efectivo", "Yape", "Plin", "Tarjeta"};
+                String metodo = (String) JOptionPane.showInputDialog(this, "Seleccione la forma de pago:", "FORMA DE PAGO",
+                        JOptionPane.QUESTION_MESSAGE, null, metodos, metodos[0]);
+
+                if (metodo != null)//si no canceló
+                {
+                    String doc_cliente = cboClienteVenta.getSelectedItem().toString().split(" - ")[0];//el documento es lo primero del texto
+                    String doc_empleado = cboEmpleadoVenta.getSelectedItem().toString().split(" - ")[0];
+
+                    Cliente cliente = controladorCliente.buscar(doc_cliente);//el cliente se busca en su controlador
+                    Empleado empleado = (Empleado) controladorPersona.buscar(doc_empleado);//el empleado se busca en ControladorPersona
+                    double total = ventaActual.calcularTotal();
+
+                    ventaActual.setCliente(cliente);
+                    ventaActual.setEmpleado(empleado);
+                    ventaActual.setFormaPago(new FormaPago(LocalDate.now(), total, metodo));
+
+                    if (controladorVenta.agregar(ventaActual))
+                    {
+                        for (DetalleVenta dv : ventaActual.getLista_detalleVenta())//descuenta el stock de cada producto vendido
+                        {
+                            dv.getProducto().actualizarStock(-dv.getCantidad());
+                        }
+                        JOptionPane.showMessageDialog(this, "VENTA REGISTRADA CORRECTAMENTE\nTOTAL: " + String.format("S/ %.2f", total) + "\nFORMA DE PAGO: " + metodo);
+
+                        contadorVenta++;
+                        iniciarNuevaVenta();//prepara una venta nueva
+                        cargarCombosVenta();//actualiza el stock en el combo
+                        actualizarTablaProductos();//actualiza el stock en la pestaña PRODUCTOS
+                    }
+                    else
+                    {
+                        JOptionPane.showMessageDialog(this, "NO SE PUDO REGISTRAR LA VENTA");
+                    }
+                }
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "AGREGUE AL MENOS UN PRODUCTO");
+            }
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN CLIENTE Y UN EMPLEADO");
+        }
 
     }//GEN-LAST:event_btnRegistrarVentaActionPerformed
 
