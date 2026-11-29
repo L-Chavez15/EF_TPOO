@@ -5,6 +5,7 @@
 package Controlador;
 
 import Modelo.Categoria;
+import Modelo.Producto;
 import java.util.ArrayList;
 
 /**
@@ -87,13 +88,22 @@ public class ControladorCategoria
         }
         return false;
     }
-    public boolean eliminar(Integer idCategoria)
+    public boolean eliminar(Integer idCategoria, ArrayList<Producto> lista_productos)
     {
-        Categoria categoria_eliminar = buscarPorId(idCategoria);
+        Categoria categoria_eliminar = buscarPorId(idCategoria);//busca lo que queremos eliminar
 
-        if (categoria_eliminar != null)
+        if (categoria_eliminar != null)// comprueba que exista la categoria
         {
-            lista_categorias.remove(categoria_eliminar);
+            for (Producto p : lista_productos)
+            {
+                if (p.getCategoria() != null
+                        && p.getCategoria().getIdCategoria().equals(idCategoria))// compra el ID de la categoria
+                {
+                    return false;
+                }
+            }
+
+            lista_categorias.remove(categoria_eliminar);//elimina la categpría de la lista
             return true;
         }
         else
@@ -126,7 +136,6 @@ public class ControladorCategoria
                 return c;
             }
         }
-
         return null;
     }
 

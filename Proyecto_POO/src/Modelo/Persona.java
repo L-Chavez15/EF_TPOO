@@ -20,13 +20,16 @@ public abstract class Persona
     public Persona() {
     }
 
-    public Persona(String tipoDoc, String nroDoc, String Nombre, String Apellido_pa, String Apellido_ma, String Telefono) {
-        this.tipoDoc = tipoDoc;
-        this.nroDoc = nroDoc;
-        this.Nombre = Nombre;
-        this.Apellido_pa = Apellido_pa;
-        this.Apellido_ma = Apellido_ma;
-        this.Telefono = Telefono;
+    public Persona(String tipoDoc, String nroDoc, String Nombre, String Apellido_pa,
+        String Apellido_ma, String Telefono)
+    {
+        //actualiza los setters
+        this.setTipoDoc(tipoDoc);
+        this.setNroDoc(nroDoc);
+        this.setNombre(Nombre);
+        this.setApellido_pa(Apellido_pa);
+        this.setApellido_ma(Apellido_ma);
+        this.setTelefono(Telefono);
     }
 
     public String getTipoDoc() 
@@ -36,29 +39,24 @@ public abstract class Persona
 
     public boolean setTipoDoc(String tipoDoc) 
     {
-      if(tipoDoc != null)
-       {
-           if(tipoDoc.equalsIgnoreCase("DNI"))
-           {
-               this.tipoDoc = "DNI";
-               return true;
-           }
-           else if(tipoDoc.equalsIgnoreCase("CE"))
-           {
-               this.tipoDoc = "CE";
-               return true;
-           }
-           else
-           {
-               System.out.println("ERROR: INGRESE NUEVAMENTE");
-                return false;
-           }   
-       }
-      else
-       {
-           System.out.println("ERROR: INGRESE EL TIPO DE DOCUMENTO (DNI/CE)");
-           return false;
-       }
+         if (tipoDoc != null)//Verifica que el valor recibido no sea null
+        {
+            tipoDoc = tipoDoc.trim();//trim() elimina los espacios en blanco que se encuentran al principio y al final de la cadena
+
+            if (tipoDoc.equalsIgnoreCase("DNI") || tipoDoc.equalsIgnoreCase("CE"))
+            {
+                this.tipoDoc = tipoDoc.toUpperCase();//guarda el tipo de documento
+                return true;
+            }
+            else
+            {
+                return false;//se ejecuta cuando el tipo de documento no es DNI ni CE
+            }
+        }
+        else
+        {
+            return false;
+        }
     }
 
     public String getNroDoc() {
@@ -67,26 +65,29 @@ public abstract class Persona
 
     public boolean setNroDoc(String nroDoc) 
     {
-         if(nroDoc != null)
+        if (nroDoc != null && this.tipoDoc != null)//verifica si hay valores
         {
-            if(nroDoc.matches("[0-9]{8}"))
+            nroDoc = nroDoc.trim();
+
+            if (this.tipoDoc.equals("DNI") && nroDoc.matches("[0-9]{8}"))//verifica que sea DNI Y Comprueba que el número de documento tenga exactamente 8 dígitos
             {
                 this.nroDoc = nroDoc;
                 return true;
             }
-            else if(nroDoc.matches("[0-9]{11}"))
+            else if (this.tipoDoc.equals("CE") && nroDoc.matches("[0-9]{9,12}"))//verifica que sea DNI Y Comprueba que el número de documento tenga exactamente 12 dígitos
             {
                 this.nroDoc = nroDoc;
                 return true;
             }
             else
             {
-                System.out.println("ERROR, CANTIDAD DE CARACTERES INVALIDA O DNI REPETIDO");
+                System.out.println("ERROR: NUMERO DE DOCUMENTO INVALIDO");
                 return false;
             }
         }
         else
         {
+            System.out.println("ERROR: DOCUMENTO O TIPO DE DOCUMENTO NO VALIDO");
             return false;
         }
     }
@@ -99,20 +100,22 @@ public abstract class Persona
     {
         if (Nombre != null)
         {
-            if (Nombre.length() > 0 &&  Nombre.matches("[a-zA-Z]+"))
+            Nombre = Nombre.trim();
+
+            if (!Nombre.isEmpty() && Nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*"))
             {
                 this.Nombre = Nombre;
                 return true;
             }
             else
             {
-                System.out.println("ERROR: INGRESE EL NOMBRE");
+                System.out.println("ERROR: NOMBRE INVALIDO");
                 return false;
             }
         }
         else
         {
-            System.out.println("ERROR: EL NOMBRE ES OBLIGATORIO");
+            System.out.println("ERROR: NOMBRE NO VALIDO");
             return false;
         }
     }
@@ -125,20 +128,22 @@ public abstract class Persona
     {
         if (Apellido_pa != null)
         {
-            if (Apellido_pa.length() > 0 &&  Apellido_pa.matches("[a-zA-Z]+"))
+            Apellido_pa = Apellido_pa.trim();
+
+            if (!Apellido_pa.isEmpty() && Apellido_pa.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*"))
             {
                 this.Apellido_pa = Apellido_pa;
                 return true;
             }
             else
             {
-                System.out.println("ERROR: INGRESE EL APELLIDO PATERNO");
+                System.out.println("ERROR: APELLIDO PATERNO INVALIDO");
                 return false;
             }
         }
         else
         {
-            System.out.println("ERROR: EL APELLIDO PATERNO ES OBLIGATORIO");
+            System.out.println("ERROR: APELLIDO PATERNO NO VALIDO");
             return false;
         }
     }
@@ -151,20 +156,22 @@ public abstract class Persona
     {
         if (Apellido_ma != null)
         {
-            if (Apellido_ma.length() > 0 &&  Apellido_ma.matches("[a-zA-Z]+"))
+            Apellido_ma = Apellido_ma.trim();
+
+            if (!Apellido_ma.isEmpty() && Apellido_ma.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ]+(\\s+[a-zA-ZáéíóúÁÉÍÓÚñÑ]+)*"))
             {
                 this.Apellido_ma = Apellido_ma;
                 return true;
             }
             else
             {
-                System.out.println("ERROR: INGRESE EL APELLIDO MATERNO");
+                System.out.println("ERROR: APELLIDO MATERNO INVALIDO");
                 return false;
             }
         }
         else
         {
-            System.out.println("ERROR: EL APELLIDO MATERNO ES OBLIGATORIO");
+            System.out.println("ERROR: APELLIDO MATERNO NO VALIDO");
             return false;
         }
     }
@@ -174,17 +181,25 @@ public abstract class Persona
     }
 
     public boolean setTelefono(String Telefono) 
-    { 
+    {
         if (Telefono != null)
         {
+            Telefono = Telefono.trim();
+
             if (Telefono.matches("[0-9]{9}"))
             {
                 this.Telefono = Telefono;
                 return true;
             }
+            else
+            {
+                return false;
+            }
         }
-        System.out.println("ERROR: EL TELEFONO DEBE TENER 9 DIGITOS");
-        return false;
+        else
+        {
+            return false;
+        }
     }
     
     public abstract void  verDatos();
