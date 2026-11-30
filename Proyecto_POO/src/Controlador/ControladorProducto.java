@@ -17,6 +17,11 @@ public class ControladorProducto
 {
     public boolean agregar(Producto producto_nuevo)
     {
+        if (producto_nuevo == null || !producto_nuevo.validarDatos()) 
+        {
+        return false;
+           }
+
         try
         {
             Connection con = new Conexion().conectarMysql();
@@ -81,13 +86,12 @@ public class ControladorProducto
         {
             return false;
         }
-        //se usan los set para que pasen por las validaciones del modelo
-        producto_editar.setNombre(nombre);
-        producto_editar.setTalla(talla);
-        producto_editar.setColor(color);
-        producto_editar.setPrecio(precio);
-        producto_editar.setStock(stock);
-        producto_editar.setCategoria(categoria);
+        if (!producto_editar.setNombre(nombre)|| !producto_editar.setTalla(talla)|| !producto_editar.setColor(color)|| !producto_editar.setPrecio(precio)
+        || !producto_editar.setStock(stock)
+        || !producto_editar.setCategoria(categoria)) 
+        {
+            return false;
+        }
         try
         {
             Connection con = new Conexion().conectarMysql();

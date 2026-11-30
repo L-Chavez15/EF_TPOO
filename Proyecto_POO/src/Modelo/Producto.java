@@ -152,16 +152,11 @@ public class Producto
 
     public boolean setPrecio(double precio) 
     {
-         if (precio > 0)
-        {
-            this.precio = precio;
-            return true;
+         if (precio <= 0 || Double.isNaN(precio) || Double.isInfinite(precio)) {
+        return false;
         }
-        else
-        {
-            System.out.println("ERROR: PRECIO INVALIDO");
-            return false;
-        }
+        this.precio = precio;
+        return true;
     }
 
     public Integer getStock() {
@@ -170,16 +165,11 @@ public class Producto
 
     public boolean setStock(Integer stock) 
     {
-        if (stock != null && stock >= 0)
-        {
-            this.stock = stock;
-            return true;
+        if (stock == null || stock < 0) {
+        return false;
         }
-        else
-        {
-            System.out.println("ERROR: STOCK INVALIDO");
-            return false;
-        }
+        this.stock = stock;
+        return true;
     }
 
     public Categoria getCategoria() {
