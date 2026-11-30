@@ -18,7 +18,7 @@ public class Conexion
         Connection conn = null;//declaramos una variable de tipo conecxion y la inicializamos en null
         try//evitamos que se corte
         {
-            Class.forName("com.mysql.cj.jdbc.Driver");//driver que vamos a manejar
+            Class.forName("com.mysql.cj.jdbc.Driver");//cargamos el driver que vamos a manejar 
             conn =DriverManager.getConnection("jdbc:mysql://localhost:3306/tienda_poo","root","");//nombre del servidor- puerto: 3306 - nombre de base de base de datos -usuario-contraseña(no hay)
             System.out.println("Conectado con Mysql");
         } 

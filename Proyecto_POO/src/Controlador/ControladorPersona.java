@@ -24,11 +24,8 @@ public class ControladorPersona
 
         {
             Connection con = new Conexion().conectarMysql();
-
             PreparedStatement sql = con.prepareStatement("insert into empleado " +
-
                     "(usuario, contrasena, sueldo, tipo_doc, nro_doc, nombre, Apellido_pa, Apellido_ma, telefono) " +
-
                     "values (?, ?, ?, ?, ?, ?, ?, ?, ?);");//aquí sí se envía el usuario: es la clave
 
             sql.setString(1, empleado_nuevo.getUsuario());
@@ -47,107 +44,59 @@ public class ControladorPersona
                 return true;
             }
         }
-
         catch (SQLException e)//usuario o documento repetido
-
         {
-
             System.out.println(e.getMessage());
-
         }
-
         return false;
-
     }
- 
+
     public Persona buscar(String nroDoc)//lo usa Ventas para buscar al empleado por documento
 
     {
-
         Persona persona = null;
-
         try
-
         {
-
             Connection con = new Conexion().conectarMysql();
-
             PreparedStatement sql = con.prepareStatement("select * from empleado " +
-
                     "where nro_doc=?;");
-
             sql.setString(1, nroDoc);
-
             ResultSet rs = sql.executeQuery();
-
             if (rs.next())
-
             {
-
                 persona = crearEmpleado(rs);
-
             }
-
             con.close();
-
         }
-
         catch (SQLException e)
-
         {
-
             System.out.println(e.getMessage());
-
         }
-
         return persona;
-
     }
-    
-        public Empleado buscarPorUsuario(String usuario)//lo usa el historial de ventas
-
+    public Empleado buscarPorUsuario(String usuario)//lo usa el historial de ventas
     {
-
         Empleado empleado = null;
-
         try
 
         {
-
             Connection con = new Conexion().conectarMysql();
-
             PreparedStatement sql = con.prepareStatement("select * from empleado " +
-
                     "where usuario=?;");
-
             sql.setString(1, usuario);
-
             ResultSet rs = sql.executeQuery();
-
             if (rs.next())
-
             {
-
                 empleado = crearEmpleado(rs);
-
             }
-
             con.close();
-
         }
-
         catch (SQLException e)
-
         {
-
             System.out.println(e.getMessage());
-
         }
-
         return empleado;
-
     }
- 
  
     public Empleado validarEmpleado(String usuario, String contrasena)//lo usa el Login
     {
@@ -168,7 +117,6 @@ public class ControladorPersona
         }
         catch (SQLException e)
         {
-
             System.out.println(e.getMessage());
         }
         return empleado;
@@ -180,103 +128,59 @@ public class ControladorPersona
         {
             Connection con = new Conexion().conectarMysql();
             PreparedStatement sql = con.prepareStatement("delete from empleado " +"where usuario=?;");
-
             sql.setString(1, usuario);
-
             int res = sql.executeUpdate();
-
             con.close();
-
             if (res > 0)
-
             {
-
                 return true;
-
             }
-
         }
-
         catch (SQLException e)
-
         {
-
             System.out.println(e.getMessage());
-
         }
-
         return false;
-
     }
  
     public ArrayList<Persona> obtenerTodos()//devuelve Persona para que el instanceof de la vista siga funcionando
 
     {
-
         ArrayList<Persona> lista_personas = new ArrayList<>();
-
         try
-
         {
-
             Connection con = new Conexion().conectarMysql();
-
             PreparedStatement sql = con.prepareStatement("select * from empleado " +
 
                     "order by nombre;");
-
             ResultSet rs = sql.executeQuery();
-
             while (rs.next())
-
             {
-
                 lista_personas.add(crearEmpleado(rs));
-
             }
-
             con.close();
-
         }
-
         catch (SQLException e)
-
         {
-
             System.out.println(e.getMessage());
-
         }
-
         return lista_personas;
-
     }
  
     public void listar()
-
     {
-
         for (Persona p : obtenerTodos())
-
         {
-
             System.out.println(p);
-
         }
 
     }
- 
     private Empleado crearEmpleado(ResultSet rs) throws SQLException//arma un Empleado con la fila actual
-
     {
-
         Empleado empleado = new Empleado(rs.getString("usuario"), rs.getString("contrasena"), rs.getDouble("sueldo"),
-
                 rs.getString("nombre"), rs.getString("apellido_pa"), rs.getString("apellido_ma"),
-
                 rs.getString("tipo_doc"), rs.getString("nro_doc"), rs.getString("telefono"));
-
         return empleado;
-
     }
 
 }

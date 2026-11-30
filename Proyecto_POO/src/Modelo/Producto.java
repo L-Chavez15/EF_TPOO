@@ -46,7 +46,6 @@ public class Producto
             return false;
         }
     }
-
     public String getNombre() {
         return nombre;
     }

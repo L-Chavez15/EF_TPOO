@@ -97,7 +97,6 @@ public class Empleado extends Persona
             System.out.println("NO EXISTE UNA VENTA");
         }
     }
-
     @Override
     public void verDatos() 
     {

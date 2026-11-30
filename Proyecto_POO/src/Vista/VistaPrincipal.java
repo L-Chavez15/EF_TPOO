@@ -1054,7 +1054,6 @@ public class VistaPrincipal extends javax.swing.JFrame {
         // Convertimos precio y stock
         double precioNuevo;
         Integer stockNuevo;
-
         try
         {
             precioNuevo = Double.parseDouble(precioTexto);
@@ -1169,7 +1168,7 @@ public class VistaPrincipal extends javax.swing.JFrame {
         {
             Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
             Categoria categoria_editar = controladorCategoria.buscarPorId(idCategoria);
-
+            
             String nombreNuevo = JOptionPane.showInputDialog(this,"Ingrese el nuevo nombre:",categoria_editar.getNombreCategoria());
 
             if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())

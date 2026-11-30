@@ -23,7 +23,7 @@ public class ControladorCategoria
  
     public boolean agregar(Categoria categoria_nueva)
     {
-        if (categoria_nueva != null)
+        if (categoria_nueva != null)//verifica que los datos existan
         {
             if (this.buscar(categoria_nueva.getNombreCategoria()) == null)//verifica que no exista otra con el mismo nombre
             {
@@ -32,23 +32,24 @@ public class ControladorCategoria
                     Connection con = new Conexion().conectarMysql();//primero agregamos el objeto "con"de tipo Connection que nos permite acceder a la base de datos
                     PreparedStatement sql = con.prepareStatement("insert into categoria " +
                             "(nombre_categoria, descripcion) " +
-                            "values (?, ?);");//el id no se envía: lo genera MySQL (AUTO_INCREMENT)
+                            "values (?, ?);");//?= espacios vacios que llenaremos
                     sql.setString(1, categoria_nueva.getNombreCategoria());
                     sql.setString(2, categoria_nueva.getDescripcion());
  
-                    int res = sql.executeUpdate();//manda la consulta a la base de datos
+                    int res = sql.executeUpdate();//manda la consulta a la base de datos, Se inserta a la base de datos
+                                                  //devuelve el numero de lineas afectadas
                     con.close();//cierra la conexión
  
-                    if (res == 1)
+                    if (res == 1)//¿se inserto una fila?
                     {
-                        return true;
+                        return true;//devuelve true si todo sale bien
                     }
                 }
-                catch (SQLException e)
+                catch (SQLException e)//si la conexion con la BD falla
                 {
-                    System.out.println(e.getMessage());
+                    System.out.println(e.getMessage());//explica que salió mal
                 }
-                return false;
+                return false;//avisa al metodo que categoria NO se guardo
             }
             else
             {
@@ -65,16 +66,15 @@ public class ControladorCategoria
  
     public boolean editar(Integer idCategoria, String nombreNuevo, String descripcionNueva)
     {
-        if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
+        if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())//verifica que el nombre sea valido
         {
             //verifica que el nuevo nombre no lo tenga OTRA categoría
-            Categoria otra = this.buscar(nombreNuevo);
-            if (otra != null && !otra.getIdCategoria().equals(idCategoria))
+            Categoria otra = this.buscar(nombreNuevo);//Busca en la BD si existe una categoria con ese nombre buscado
+            if (otra != null && !otra.getIdCategoria().equals(idCategoria))//evitamos duplicidad
             {
                 System.out.println("ERROR: CATEGORIA YA REGISTRADA");
                 return false;
             }
- 
             try
             {
                 Connection con = new Conexion().conectarMysql();
@@ -115,10 +115,10 @@ public class ControladorCategoria
  
         try
         {
-            Connection con = new Conexion().conectarMysql();
+            Connection con = new Conexion().conectarMysql();//crea un objeto condicion de tipo con, y generamos la conexion BD
             PreparedStatement sql = con.prepareStatement("delete from categoria " +
                     " where id_categoria=?;");
-            sql.setInt(1, idCategoria);
+            sql.setInt(1, idCategoria);//estructura de la consulta, los signos de pregunta sirve para insertar un dato que nosotros colocaremos
  
             int res = sql.executeUpdate();
             con.close();

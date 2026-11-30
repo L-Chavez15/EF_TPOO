@@ -38,10 +38,8 @@
                         sql.setString(4, cliente_nuevo.getApellido_pa());
                         sql.setString(5, cliente_nuevo.getApellido_ma());
                         sql.setString(6, cliente_nuevo.getTelefono());
-
                         int res = sql.executeUpdate();//manda la consulta a la base de datos
                         con.close();//cierra la conexión
-
                         if (res == 1)
                         {
                             return true;
