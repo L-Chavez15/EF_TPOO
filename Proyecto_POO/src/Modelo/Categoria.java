@@ -16,8 +16,8 @@ public class Categoria
 
     public Categoria(Integer idCategoria, String nombreCategoria, String descripcion) {
         this.idCategoria = idCategoria;
-        this.nombreCategoria = nombreCategoria;
-        this.descripcion = descripcion;
+        setNombreCategoria(nombreCategoria);
+        setDescripcion(descripcion);
     }
 
     public Integer getIdCategoria() {
@@ -32,7 +32,20 @@ public class Categoria
         return nombreCategoria;
     }
 
-    public void setNombreCategoria(String nombreCategoria) {
+    public void setNombreCategoria(String nombreCategoria) 
+    {
+        //VERIFICAMOS QUE NO SEA NULO NI VACIO.
+        //IllegalArgumentException: idica que un metodo recibió un argumento invalido
+         if (nombreCategoria == null || nombreCategoria.trim().isEmpty()) 
+         {
+             throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío");
+         }
+         nombreCategoria = nombreCategoria.trim();//Limpiamos espacios innecesarios 
+         
+        if (!nombreCategoria.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) //si el texto no coincide con letras, salta el error
+        {
+            throw new IllegalArgumentException("El nombre solo debe contener letras");
+        }
         this.nombreCategoria = nombreCategoria;
     }
 

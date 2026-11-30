@@ -1134,30 +1134,49 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private void btnNuevaCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevaCategoriaActionPerformed
         // TODO add your handling code here:
         String nombre = JOptionPane.showInputDialog(this, "Ingrese el nombre de la categoria:");
-        if (nombre != null && !nombre.trim().isEmpty())
+        // Si cancela, salimos del método
+        if (nombre == null)
         {
-            //Limpiamos los espacios al inicio y al final
-            nombre = nombre.trim();
-            String descripcion = JOptionPane.showInputDialog(this, "Ingrese la descripcion:");
-            if (descripcion != null)
-            {
-                Categoria categoria_nueva = new Categoria(contadorCategoria,nombre,descripcion);
+            return;
+        }
+        String descripcion = JOptionPane.showInputDialog(
+            this,
+            "Ingrese la descripción:"
+        );
 
-                if (controladorCategoria.agregar(categoria_nueva))
-                {
-                    contadorCategoria++;
-                    actualizarTablaCategorias();
-                    JOptionPane.showMessageDialog(this, "CATEGORIA REGISTRADA CORRECTAMENTE");
-                }
-                else
-                {
-                    JOptionPane.showMessageDialog(this, "LA CATEGORIA YA EXISTE");
-                }
+        // Si cancela, salimos del método
+        if (descripcion == null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Creamos el objeto categoría
+            Categoria categoria_nueva = new Categoria(
+                contadorCategoria,
+                nombre,
+                descripcion
+            );
+
+            // Intentamos registrar la categoría
+            if (controladorCategoria.agregar(categoria_nueva))
+            {
+                contadorCategoria++;
+
+                actualizarTablaCategorias();
+
+                JOptionPane.showMessageDialog(this,"CATEGORÍA REGISTRADA CORRECTAMENTE");
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this,"LA CATEGORÍA YA EXISTE O NO SE PUDO REGISTRAR");
             }
         }
-        else
+        catch (IllegalArgumentException e)
         {
-            JOptionPane.showMessageDialog(this, "DEBE INGRESAR UN NOMBRE");
+            // Mostramos el mensaje de validación del modelo
+            JOptionPane.showMessageDialog(this, e.getMessage(),"ERROR DE VALIDACIÓN",JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnNuevaCategoriaActionPerformed
 
@@ -1168,67 +1187,142 @@ public class VistaPrincipal extends javax.swing.JFrame {
         {
             Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
             Categoria categoria_editar = controladorCategoria.buscarPorId(idCategoria);
-            
             String nombreNuevo = JOptionPane.showInputDialog(this,"Ingrese el nuevo nombre:",categoria_editar.getNombreCategoria());
 
-            if (nombreNuevo != null && !nombreNuevo.trim().isEmpty())
+            if (nombreNuevo != null)
             {
-                //Limpiamos los espacios al inicio y al final
-                nombreNuevo = nombreNuevo.trim();
-
                 String descripcionNueva = JOptionPane.showInputDialog(this,"Ingrese la nueva descripcion:",categoria_editar.getDescripcion());
 
                 if (descripcionNueva != null)
                 {
-                    if (controladorCategoria.editar(idCategoria, nombreNuevo, descripcionNueva))
+                    try
                     {
-                        actualizarTablaCategorias();
-                        JOptionPane.showMessageDialog(this, "CATEGORIA MODIFICADA CORRECTAMENTE");
+                        // Creamos una categoría temporal para validar los datos
+                        Categoria categoria_validada = new Categoria(idCategoria,nombreNuevo,descripcionNueva);
+
+                        // Enviamos los datos validados al controlador
+                        if (controladorCategoria.editar(idCategoria,categoria_validada.getNombreCategoria(),categoria_validada.getDescripcion()))
+                        {
+                            actualizarTablaCategorias();
+
+                            JOptionPane.showMessageDialog(this,"CATEGORIA MODIFICADA CORRECTAMENTE");
+                        }
+                        else
+                        {
+                            JOptionPane.showMessageDialog(this,"NO SE PUDO MODIFICAR LA CATEGORIA");
+                        }
                     }
-                    else
+                    catch (IllegalArgumentException e)
                     {
-                        JOptionPane.showMessageDialog(this, "NO SE PUDO MODIFICAR LA CATEGORIA");
+                        JOptionPane.showMessageDialog(this,e.getMessage(),"ERROR DE VALIDACIÓN",JOptionPane.WARNING_MESSAGE
+                        );
                     }
                 }
-            }
-            else
-            {
-                JOptionPane.showMessageDialog(this, "EL NOMBRE NO PUEDE ESTAR VACIO");
             }
         }
         else
         {
-            JOptionPane.showMessageDialog(this, "SELECCIONE UNA CATEGORIA");
+            JOptionPane.showMessageDialog(
+                    this,
+                    "SELECCIONE UNA CATEGORIA"
+            );
         }
     }//GEN-LAST:event_btnEditarCategoriaActionPerformed
 
     private void btnEliminarCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarCategoriaActionPerformed
-        // TODO add your handling code here:
-        int fila = tblCategorias.getSelectedRow();//obtiene la fila seleccionada.
-        if (fila != -1)
+        // Obtenemos la fila seleccionada
+        int fila = tblCategorias.getSelectedRow(); // Obtiene la fila seleccionada
+
+    if (fila != -1)
+    {
+        Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
+
+        // Buscamos la categoría seleccionada
+        Categoria categoria = controladorCategoria.buscarPorId(idCategoria);
+
+        if (categoria != null)
         {
-            Integer idCategoria = (Integer) tblCategorias.getValueAt(fila, 0);
+            // Solicita el nuevo nombre
+            String nombreNuevo = JOptionPane.showInputDialog(
+                this,
+                "INGRESE EL NUEVO NOMBRE DE LA CATEGORÍA:",
+                categoria.getNombreCategoria()
+            );
 
-            int respuesta = JOptionPane.showConfirmDialog(this,"¿ESTA SEGURO DE ELIMINAR LA CATEGORIA?","CONFIRMAR ELIMINACION",JOptionPane.YES_NO_OPTION);
-
-            if (respuesta == JOptionPane.YES_OPTION)
+            // Si cancela, termina el método
+            if (nombreNuevo == null)
             {
-                if (controladorCategoria.eliminar(idCategoria, controladorProducto.obtenerTodos()))
+                return;
+            }
+
+            // Solicita la nueva descripción
+            String descripcionNueva = JOptionPane.showInputDialog(
+                this,
+                "INGRESE LA NUEVA DESCRIPCIÓN:",
+                categoria.getDescripcion()
+            );
+
+            // Si cancela, termina el método
+            if (descripcionNueva == null)
+            {
+                return;
+            }
+
+            try
+            {
+                // Validamos los datos mediante el modelo Categoria
+                Categoria categoria_validada = new Categoria(
+                    idCategoria,
+                    nombreNuevo,
+                    descripcionNueva
+                );
+
+                // Enviamos los datos al controlador para editar
+                if (controladorCategoria.editar(
+                        idCategoria,
+                        categoria_validada.getNombreCategoria(),
+                        categoria_validada.getDescripcion()))
                 {
                     actualizarTablaCategorias();
 
-                    JOptionPane.showMessageDialog(this, "CATEGORIA ELIMINADA CORRECTAMENTE");
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "CATEGORÍA MODIFICADA CORRECTAMENTE"
+                    );
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog(this, "NO SE PUDO ELIMINAR LA CATEGORIA");
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "NO SE PUDO MODIFICAR LA CATEGORÍA"
+                    );
                 }
+            }
+            catch (IllegalArgumentException e)
+            {
+                JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "ERROR DE VALIDACIÓN",
+                    JOptionPane.WARNING_MESSAGE
+                );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog(this, "SELECCIONE UNA CATEGORIA");//solicita confirmación, Si el usuario pulsa Sí,se elimina y actualiza la tabla
+            JOptionPane.showMessageDialog(
+                this,
+                "NO SE ENCONTRÓ LA CATEGORÍA"
+            );
         }
+    }
+    else
+    {
+        JOptionPane.showMessageDialog(
+            this,
+            "SELECCIONE UNA CATEGORÍA"
+        );
+    }
     }//GEN-LAST:event_btnEliminarCategoriaActionPerformed
 
     private void btnNuevoProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoProductoActionPerformed
