@@ -3,89 +3,281 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Controlador;
-
-import Modelo.Persona;
+ 
+import Modelo.Conexion;
 import Modelo.Empleado;
+import Modelo.Persona;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+ 
+public class ControladorPersona
 
-/**
- *
- * @author leoch
- */
-public class ControladorPersona 
-{ 
-     private ArrayList<Persona> lista_personas = new ArrayList();
+{
 
-    public boolean agregar(Persona persona_nueva)
+    public boolean agregar(Empleado empleado_nuevo)
+
     {
-        if (persona_nueva != null)
+        try
+
         {
-            if (this.buscar(persona_nueva.getNroDoc()) == null)
+            Connection con = new Conexion().conectarMysql();
+
+            PreparedStatement sql = con.prepareStatement("insert into empleado " +
+
+                    "(usuario, contrasena, sueldo, tipo_doc, nro_doc, nombre, Apellido_pa, Apellido_ma, telefono) " +
+
+                    "values (?, ?, ?, ?, ?, ?, ?, ?, ?);");//aquí sí se envía el usuario: es la clave
+
+            sql.setString(1, empleado_nuevo.getUsuario());
+            sql.setString(2, empleado_nuevo.getContrasena());
+            sql.setDouble(3, empleado_nuevo.getSueldo());
+            sql.setString(4, empleado_nuevo.getTipoDoc());
+            sql.setString(5, empleado_nuevo.getNroDoc());
+            sql.setString(6, empleado_nuevo.getNombre());
+            sql.setString(7, empleado_nuevo.getApellido_pa());
+            sql.setString(8, empleado_nuevo.getApellido_ma());
+            sql.setString(9, empleado_nuevo.getTelefono());
+            int res = sql.executeUpdate();
+            con.close();
+            if (res > 0)
             {
-                lista_personas.add(persona_nueva);
                 return true;
             }
-            else
-            {
-                System.out.println("ERROR: EL DOCUMENTO YA ESTA REGISTRADO");
-                return false;
-            }
         }
-        else
+
+        catch (SQLException e)//usuario o documento repetido
+
         {
-            System.out.println("ERROR: PERSONA NO VALIDA");
-            return false;
-        }
-    }
 
-    public Persona buscar(String dni)
+            System.out.println(e.getMessage());
+
+        }
+
+        return false;
+
+    }
+ 
+    public Persona buscar(String nroDoc)//lo usa Ventas para buscar al empleado por documento
+
     {
-        for (Persona p : lista_personas)
+
+        Persona persona = null;
+
+        try
+
         {
-            if (p.getNroDoc().equals(dni))
+
+            Connection con = new Conexion().conectarMysql();
+
+            PreparedStatement sql = con.prepareStatement("select * from empleado " +
+
+                    "where nro_doc=?;");
+
+            sql.setString(1, nroDoc);
+
+            ResultSet rs = sql.executeQuery();
+
+            if (rs.next())
+
             {
-                return p;
+
+                persona = crearEmpleado(rs);
+
             }
+
+            con.close();
+
         }
-        return null;
-    }
-    public Empleado validarEmpleado(String usuario, String contrasena)
-    {
-        for (Persona p : lista_personas)//recorre todas las personas registradas
+
+        catch (SQLException e)
+
         {
-            if (p instanceof Empleado)//solo revisa a los empleados
-            {
-                Empleado e = (Empleado) p;
 
-                if (e.getUsuario().equals(usuario) && e.getContrasena().equals(contrasena))
-                {
-                    return e;//usuario y contraseña correctos
-                }
-            }
+            System.out.println(e.getMessage());
+
         }
-        return null;//no se encontró
+
+        return persona;
+
     }
+    
+        public Empleado buscarPorUsuario(String usuario)//lo usa el historial de ventas
 
-
-    // Se utiliza para mostrar los registros en las tablas de la vista.
-    public ArrayList<Persona> obtenerTodos()
     {
-        return new ArrayList<Persona>(lista_personas);
-    }
 
+        Empleado empleado = null;
+
+        try
+
+        {
+
+            Connection con = new Conexion().conectarMysql();
+
+            PreparedStatement sql = con.prepareStatement("select * from empleado " +
+
+                    "where usuario=?;");
+
+            sql.setString(1, usuario);
+
+            ResultSet rs = sql.executeQuery();
+
+            if (rs.next())
+
+            {
+
+                empleado = crearEmpleado(rs);
+
+            }
+
+            con.close();
+
+        }
+
+        catch (SQLException e)
+
+        {
+
+            System.out.println(e.getMessage());
+
+        }
+
+        return empleado;
+
+    }
+ 
+ 
+    public Empleado validarEmpleado(String usuario, String contrasena)//lo usa el Login
+    {
+        Empleado empleado = null;
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("select * from empleado " +
+                    "where usuario=? and contrasena=?;");
+            sql.setString(1, usuario);
+            sql.setString(2, contrasena);
+            ResultSet rs = sql.executeQuery();
+            if (rs.next())//si encontró una fila, el usuario y la contraseña son correctos
+            {
+                empleado = crearEmpleado(rs);
+            }
+            con.close();
+        }
+        catch (SQLException e)
+        {
+
+            System.out.println(e.getMessage());
+        }
+        return empleado;
+    }
+    
+    public boolean eliminar(String usuario)
+    {
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("delete from empleado " +"where usuario=?;");
+
+            sql.setString(1, usuario);
+
+            int res = sql.executeUpdate();
+
+            con.close();
+
+            if (res > 0)
+
+            {
+
+                return true;
+
+            }
+
+        }
+
+        catch (SQLException e)
+
+        {
+
+            System.out.println(e.getMessage());
+
+        }
+
+        return false;
+
+    }
+ 
+    public ArrayList<Persona> obtenerTodos()//devuelve Persona para que el instanceof de la vista siga funcionando
+
+    {
+
+        ArrayList<Persona> lista_personas = new ArrayList<>();
+
+        try
+
+        {
+
+            Connection con = new Conexion().conectarMysql();
+
+            PreparedStatement sql = con.prepareStatement("select * from empleado " +
+
+                    "order by nombre;");
+
+            ResultSet rs = sql.executeQuery();
+
+            while (rs.next())
+
+            {
+
+                lista_personas.add(crearEmpleado(rs));
+
+            }
+
+            con.close();
+
+        }
+
+        catch (SQLException e)
+
+        {
+
+            System.out.println(e.getMessage());
+
+        }
+
+        return lista_personas;
+
+    }
+ 
     public void listar()
+
     {
-        if (lista_personas.isEmpty())
+
+        for (Persona p : obtenerTodos())
+
         {
-            System.out.println("NO HAY PERSONAS REGISTRADAS");
+
+            System.out.println(p);
+
         }
-        else
-        {
-            for (Persona p : lista_personas)
-            {
-                p.verDatos();
-                System.out.println("--------------------------");
-            }
-        }
+
     }
+ 
+    private Empleado crearEmpleado(ResultSet rs) throws SQLException//arma un Empleado con la fila actual
+
+    {
+
+        Empleado empleado = new Empleado(rs.getString("usuario"), rs.getString("contrasena"), rs.getDouble("sueldo"),
+
+                rs.getString("nombre"), rs.getString("apellido_pa"), rs.getString("apellido_ma"),
+
+                rs.getString("tipo_doc"), rs.getString("nro_doc"), rs.getString("telefono"));
+
+        return empleado;
+
+    }
+
 }
+ 

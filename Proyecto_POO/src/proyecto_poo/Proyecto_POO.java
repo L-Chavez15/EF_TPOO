@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
  */
 package proyecto_poo;
+import Modelo.Conexion;
 import Vista.Login_;
 /**
  *
@@ -14,6 +15,11 @@ public class Proyecto_POO {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+        
+        //verificar conexion con BD
+        /*Conexion c = new Conexion();
+        c.conectarMysql();*/
+        
         try
         {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels())

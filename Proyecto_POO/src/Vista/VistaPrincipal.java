@@ -41,11 +41,9 @@ public class VistaPrincipal extends javax.swing.JFrame {
     private Empleado empleadoSesion;//empleado que inició sesión (null si es el administrador)
     
     
-    
-    
     private int contadorCategoria = 1;//Este contador permitirá asignar IDs consecutivos
     private int contadorProducto = 1;//Este contador permitirá asignar IDs consecutivos
-    private int contadorCliente = 1;
+    private int contadorCliente  =1;
     private int contadorVenta = 1;//Este contador permitirá asignar IDs consecutivos
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VistaPrincipal.class.getName());

@@ -3,151 +3,213 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Controlador;
-
+ 
 import Modelo.Categoria;
+import Modelo.Conexion;
 import Modelo.Producto;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
-
-/**
- *
- * @author leoch
- */
-public class ControladorProducto 
+ 
+public class ControladorProducto
 {
-    
-    private ArrayList<Producto> lista_productos = new ArrayList();
-
     public boolean agregar(Producto producto_nuevo)
     {
-        if (producto_nuevo != null)
+        try
         {
-            if (producto_nuevo.validarDatos())
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("insert into producto " +
+                    "(nombre, talla, color, precio, stock, id_categoria) " +
+                    "values (?, ?, ?, ?, ?, ?);");//el id no se envía: lo genera MySQL (AUTO_INCREMENT)
+            sql.setString(1, producto_nuevo.getNombre());
+            sql.setString(2, producto_nuevo.getTalla());
+            sql.setString(3, producto_nuevo.getColor());
+            sql.setDouble(4, producto_nuevo.getPrecio());
+            sql.setInt(5, producto_nuevo.getStock());
+            if (producto_nuevo.getCategoria() != null)
             {
-                if (this.buscar(producto_nuevo.getIdProducto()) == null)
-                {
-                    lista_productos.add(producto_nuevo);
-                    return true;
-                }
-                else
-                {
-                    System.out.println("ERROR: EL ID DEL PRODUCTO YA ESTA REGISTRADO");
-                    return false;
-                }
+                sql.setInt(6, producto_nuevo.getCategoria().getIdCategoria());
             }
             else
             {
-                System.out.println("ERROR: DATOS DEL PRODUCTO INVALIDOS");
-                return false;
+                sql.setNull(6, java.sql.Types.INTEGER);//producto sin categoría
             }
-        }
-        else
-        {
-            System.out.println("ERROR: PRODUCTO NO VALIDO");
-            return false;
-        }
-    }
-
-    public Producto buscar(int idProducto)
-    {
-        for (Producto p : lista_productos)
-        {
-            if (p.getIdProducto() == idProducto)
-            {
-                return p;
-            }
-        }
-        return null;
-    }
-    public boolean editar(Integer idProducto, String nombreNuevo, String tallaNueva,String colorNuevo, double precioNuevo, Integer stockNuevo, Categoria categoriaNueva)
-    {
-        Producto producto_editar = null;
-
-        for (Producto p : lista_productos)
-        {
-            if (p.getIdProducto().equals(idProducto))
-            {
-                producto_editar = p;
-            }
-        }
-
-        if (producto_editar != null)
-        {
-            for (Producto p : lista_productos)
-            {
-                if (!p.getIdProducto().equals(idProducto))
-                {
-                    if (p.getNombre().equalsIgnoreCase(nombreNuevo)
-                            && p.getTalla().equalsIgnoreCase(tallaNueva)
-                            && p.getColor().equalsIgnoreCase(colorNuevo))
-                    {
-                        System.out.println("ERROR: PRODUCTO YA REGISTRADO");
-                        return false;
-                    }
-                }
-            }
-            producto_editar.setNombre(nombreNuevo);
-            producto_editar.setTalla(tallaNueva);
-            producto_editar.setColor(colorNuevo);
-            producto_editar.setPrecio(precioNuevo);
-            producto_editar.setStock(stockNuevo);
-            producto_editar.setCategoria(categoriaNueva);
-
-            return true;
-        }
-
-        return false;
-    }
-    public boolean eliminar(Integer idProducto)
-    {
-        Producto producto_eliminar = null;
-
-        for (Producto p : lista_productos)
-        {
-            if (p.getIdProducto().equals(idProducto))
-            {
-                producto_eliminar = p;
-            }
-        }
-
-        if (producto_eliminar != null)
-        {
-            lista_productos.remove(producto_eliminar);
-            return true;
-        }
-
-        return false;
-    }
-    
-    //busca si existe un producto con el mismo nombre, talla y color
-    public boolean existeProducto(String nombre, String talla, String color)
-    {
-        //obtenemos los registros existentes
-        for (Producto p : lista_productos)
-        {
-            //verificamos si existe la misma combinación de nombre, talla y color
-            if (p.getNombre().equalsIgnoreCase(nombre)&& p.getTalla().equalsIgnoreCase(talla)&& p.getColor().equalsIgnoreCase(color))
+            int res = sql.executeUpdate();
+            con.close();
+            if (res > 0)
             {
                 return true;
             }
         }
-        //si no existe la combinación, retorna false
+        catch (SQLException e)
+        {
+            System.out.println(e.getMessage());
+        }
         return false;
     }
-    
-
-    // Se utiliza para mostrar los registros en las tablas de la vista.
+ 
+    public Producto buscar(int idProducto)
+    {
+        Producto producto = null;
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("select p.*, c.nombre_categoria, c.descripcion " +
+                    "from producto p left join categoria c on p.id_categoria = c.id_categoria " +
+                    "where p.id_producto=?;");//trae el producto junto con su categoría
+            sql.setInt(1, idProducto);
+            ResultSet rs = sql.executeQuery();
+            if (rs.next())
+            {
+                producto = crearProducto(rs);
+            }
+            con.close();
+        }
+        catch (SQLException e)
+        {
+            System.out.println(e.getMessage());
+        }
+        return producto;
+    }
+ 
+    public boolean editar(Integer idProducto, String nombre, String talla, String color, double precio, Integer stock, Categoria categoria)
+    {
+        Producto producto_editar = buscar(idProducto);
+        if (producto_editar == null)
+        {
+            return false;
+        }
+        //se usan los set para que pasen por las validaciones del modelo
+        producto_editar.setNombre(nombre);
+        producto_editar.setTalla(talla);
+        producto_editar.setColor(color);
+        producto_editar.setPrecio(precio);
+        producto_editar.setStock(stock);
+        producto_editar.setCategoria(categoria);
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("update producto set " +
+                    "nombre=?, talla=?, color=?, precio=?, stock=?, id_categoria=? " +
+                    "where id_producto=?;");
+            sql.setString(1, producto_editar.getNombre());
+            sql.setString(2, producto_editar.getTalla());
+            sql.setString(3, producto_editar.getColor());
+            sql.setDouble(4, producto_editar.getPrecio());
+            sql.setInt(5, producto_editar.getStock());
+            if (producto_editar.getCategoria() != null)
+            {
+                sql.setInt(6, producto_editar.getCategoria().getIdCategoria());
+            }
+            else
+            {
+                sql.setNull(6, java.sql.Types.INTEGER);
+            }
+            sql.setInt(7, idProducto);
+            int res = sql.executeUpdate();
+            con.close();
+            if (res > 0)
+            {
+                return true;
+            }
+        }
+        catch (SQLException e)
+        {
+            System.out.println(e.getMessage());
+        }
+        return false;
+    }
+ 
+    public boolean eliminar(Integer idProducto)
+    {
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("delete from producto " +
+                    "where id_producto=?;");
+            sql.setInt(1, idProducto);
+            int res = sql.executeUpdate();
+            con.close();
+            if (res > 0)
+            {
+                return true;
+            }
+        }
+        catch (SQLException e)//si el producto tiene ventas, MySQL no deja borrarlo (RESTRICT)
+        {
+            System.out.println(e.getMessage());
+        }
+        return false;
+    }
+ 
+    public boolean existeProducto(String nombre, String talla, String color)
+    {
+        boolean existe = false;
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("select * from producto " +
+                    "where nombre=? and talla=? and color=?;");
+            sql.setString(1, nombre);
+            sql.setString(2, talla);
+            sql.setString(3, color);
+            ResultSet rs = sql.executeQuery();
+            if (rs.next())//si encontró una fila, ya existe
+            {
+                existe = true;
+            }
+            con.close();
+        }
+        catch (SQLException e)
+        {
+            System.out.println(e.getMessage());
+        }
+        return existe;
+    }
+ 
     public ArrayList<Producto> obtenerTodos()
     {
-        return new ArrayList<Producto>(lista_productos);
+        ArrayList<Producto> lista_productos = new ArrayList<>();
+        try
+        {
+            Connection con = new Conexion().conectarMysql();
+            PreparedStatement sql = con.prepareStatement("select p.*, c.nombre_categoria, c.descripcion " +
+                    "from producto p left join categoria c on p.id_categoria = c.id_categoria " +
+                    "order by p.id_producto;");
+            ResultSet rs = sql.executeQuery();
+            while (rs.next())//recorre fila por fila
+            {
+                lista_productos.add(crearProducto(rs));
+            }
+            con.close();
+        }
+        catch (SQLException e)
+        {
+            System.out.println(e.getMessage());
+        }
+        return lista_productos;
     }
-
+ 
     public void listar()
     {
-        System.out.println("::::::::LISTA DE PRODUCTOS::::::::");
-        for (Producto p : lista_productos)
+        for (Producto p : obtenerTodos())
         {
-            p.mostrar();
-            System.out.println("----------------------------");
+            System.out.println(p);
         }
+    }
+ 
+    private Producto crearProducto(ResultSet rs) throws SQLException//arma un Producto con la fila actual
+    {
+        Categoria categoria = null;
+        int idCategoria = rs.getInt("id_categoria");
+        if (!rs.wasNull())//si el producto sí tiene categoría
+        {
+            categoria = new Categoria(idCategoria, rs.getString("nombre_categoria"), rs.getString("descripcion"));
+        }
+        Producto producto = new Producto(rs.getInt("id_producto"), rs.getString("nombre"), rs.getString("talla"),
+                rs.getString("color"), rs.getDouble("precio"), rs.getInt("stock"), categoria);
+        return producto;
     }
 }
